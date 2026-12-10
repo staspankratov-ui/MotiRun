@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mochi Run</title>
+<title>Moti Game: Run</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -52,7 +52,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud" class="hide"><div id="hLives">❤❤❤</div><div>🍥 <span id="hBuns">0</span></div><div>Ур. <span id="hLvl">1</span></div></div>
+<div id="hud" class="hide"><div id="hLives">❤❤❤</div><div>🍥 <span id="hBuns">0</span></div><div>Lv. <span id="hLvl">1</span></div></div>
 <div id="fx"></div>
 <div id="toast"></div>
 <div id="pad" class="hide">
@@ -63,47 +63,49 @@
 
 <div id="start" class="ui">
   <div class="card">
-    <h1>MOCHI <span>RUN</span></h1>
-    <p>Беги к флажку 🚩 Прыгай злюкам на голову, бей блоки «?» снизу — в них булочки и бонусы! После каждого уровня — бонус-раунд.</p>
+    <h1>MOTI GAME<br><span>RUN</span></h1>
+    <p>Run to the flag 🚩 Stomp on baddies and hit “?” blocks from below for buns and power-ups! Each level ends with a bonus round and a coin reward 🪙 that keeps growing.</p>
     <div class="legend">
-      <div>🍡 Большой Моти</div><div>⭐ Неуязвимость</div>
-      <div>🔥 Огненные шарики</div><div>🪶 Двойной прыжок</div>
-      <div>🌶 Скорость</div><div>⏱ Замедление врагов</div>
-      <div>🧲 Магнит булочек</div><div>❤ Доп. жизнь</div>
-      <div>🐌 Медленный Моти (ой!)</div><div>🔹 Мини-Моти (ой!)</div>
+      <div>🍡 Big Moti</div><div>⭐ Invincibility</div>
+      <div>🔥 Fireballs</div><div>🪶 Double jump</div>
+      <div>🌶 Speed</div><div>⏱ Slow enemies</div>
+      <div>🧲 Bun magnet</div><div>❤ Extra life</div>
+      <div>🐌 Slow Moti (oops!)</div><div>🔹 Mini Moti (oops!)</div>
     </div>
-    <p>Большой Моти ломает кирпичи и не теряет жизнь от удара — просто уменьшается.<br>Красных колючек 🔴 топтать нельзя!</p>
+    <p>Big Moti breaks bricks and just shrinks when hit instead of losing a life.<br>Never stomp the red spikies 🔴!</p>
     <div class="boostBox"></div>
-    <div class="row">🏆 Рекорд: <span id="bestStart">0</span></div>
-    <button id="playBtn">ИГРАТЬ</button><br>
-    <button class="alt menuBtn">← В меню</button>
+    <div class="row">🏆 Best: <span id="bestStart">0</span></div>
+    <button id="playBtn">PLAY</button><br>
+    <button class="alt menuBtn">← Menu</button>
   </div>
 </div>
 
 <div id="clear" class="ui hide">
   <div class="card">
-    <h1>Уровень <span id="cLvl">1</span> пройден! 🎉</h1>
+    <h1>Level <span id="cLvl">1</span> cleared! 🎉</h1>
     <div class="row"><span>🍥 <span id="cBuns">0</span></span><span>⭐ <span id="cScore">0</span></span></div>
-    <p><b>Бонус-раунд!</b> Ударь один блок.<br>В одном — подарок на следующий уровень, в другом — ловушка.</p>
+    <p id="cReward" style="color:#e8457a;font-weight:800;font-size:14px"></p>
+    <p><b>Bonus round!</b> Hit one block.<br>One holds a gift for the next level, the other a trap.</p>
     <div class="blocks">
       <div class="qb" data-i="0"><span class="ic">?</span><span class="lbl"></span></div>
       <div class="qb" data-i="1"><span class="ic">?</span><span class="lbl"></span></div>
     </div>
     <div id="bResult"></div>
-    <button id="nextBtn" class="hide">ДАЛЬШЕ →</button>
+    <button id="nextBtn" class="hide">NEXT →</button>
   </div>
 </div>
 
 <div id="over" class="ui hide">
   <div class="card">
-    <h1>Игра окончена 🥺</h1>
+    <h1>Game over 🥺</h1>
     <div class="big" id="final">0</div>
-    <div id="newBest" class="new hide">НОВЫЙ РЕКОРД!</div>
-    <div class="row"><span>🏆 <span id="best">0</span></span><span>🗺 Ур. <span id="oLvl">1</span></span></div>
+    <div id="newBest" class="new hide">NEW RECORD!</div>
+    <div class="row"><span>🏆 <span id="best">0</span></span><span>🗺 Lv. <span id="oLvl">1</span></span></div>
+    <p id="oEarn" style="color:#e8457a;font-weight:800;font-size:14px"></p>
     <div class="boostBox"></div>
-    <button id="againBtn">ЕЩЁ РАЗ</button><br>
-    <button id="shareBtn" class="alt">Похвастаться 📣</button>
-    <button class="alt menuBtn">← В меню</button>
+    <button id="againBtn">PLAY AGAIN</button><br>
+    <button id="shareBtn" class="alt">Share 📣</button>
+    <button class="alt menuBtn">← Menu</button>
   </div>
 </div>
 
@@ -155,16 +157,16 @@ const sfx = { jump:()=>beep(400,.15,'square',.05,2), coin:()=>{beep(988,.07);set
 
 // ---------- бонусы ----------
 const PW = {
-  grow:  { e:'🍡', n:'Большой Моти!',      d:0,   good:1, w:5 },
-  star:  { e:'⭐', n:'Неуязвимость!',      d:480, good:1, w:2 },
-  fire:  { e:'🔥', n:'Огненные шарики!',   d:600, good:1, w:2 },
-  dbl:   { e:'🪶', n:'Двойной прыжок!',    d:720, good:1, w:2 },
-  speed: { e:'🌶️', n:'Скорость!',           d:480, good:1, w:2 },
-  clock: { e:'⏱️', n:'Враги замедлены',     d:540, good:1, w:2 },
-  magnet:{ e:'🧲', n:'Магнит булочек',     d:720, good:1, w:2 },
-  life:  { e:'❤️', n:'+1 жизнь!',          d:0,   good:1, w:1 },
-  slow:  { e:'🐌', n:'Ой! Моти медленный', d:360, good:0, w:2 },
-  tiny:  { e:'🔹', n:'Ой! Мини-Моти',      d:540, good:0, w:2 },
+  grow:  { e:'🍡', n:'Big Moti!',      d:0,   good:1, w:5 },
+  star:  { e:'⭐', n:'Invincible!',      d:480, good:1, w:2 },
+  fire:  { e:'🔥', n:'Fireballs!',   d:600, good:1, w:2 },
+  dbl:   { e:'🪶', n:'Double jump!',    d:720, good:1, w:2 },
+  speed: { e:'🌶️', n:'Speed!',           d:480, good:1, w:2 },
+  clock: { e:'⏱️', n:'Enemies slowed',     d:540, good:1, w:2 },
+  magnet:{ e:'🧲', n:'Bun magnet',     d:720, good:1, w:2 },
+  life:  { e:'❤️', n:'+1 life!',          d:0,   good:1, w:1 },
+  slow:  { e:'🐌', n:'Oops! Moti is slow', d:360, good:0, w:2 },
+  tiny:  { e:'🔹', n:'Oops! Mini Moti',      d:540, good:0, w:2 },
 };
 function randPw(){ const ks = Object.keys(PW).filter(k => !(k==='grow' && p.big)); const tot = ks.reduce((s,k)=>s+PW[k].w,0);
   let r = Math.random()*tot; for (const k of ks){ r -= PW[k].w; if (r <= 0) return k; } return 'star'; }
@@ -237,8 +239,10 @@ function setSize(kind){ const [w,h] = SIZES[kind]; p.x += (p.w - w)/2; p.y += p.
 function curSize(){ return fx.tiny > 0 ? 'tiny' : big ? 'big' : 'normal'; }
 function startLevel(){ genLevel(lvl); p = newPlayer(); setSize(curSize()); cam = 0; lvlBuns = 0; state = 'play'; updHud(); renderFx();
   ['start','clear','over'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide'); if (isTouch) $('pad').classList.remove('hide');
-  toast('Уровень ' + lvl); }
-function newGame(){ lvl = 1; lives = 3; buns = 0; score = 0; fx = {}; big = false; pend = {};
+  toast('Level ' + lvl); }
+function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
+let runCoins = 0;
+function newGame(){ runCoins = 0; lvl = 1; lives = 3; buns = 0; score = 0; fx = {}; big = false; pend = {};
   const used = takeBoosts();
   if (used.run_big) big = true; if (used.run_life) lives = 4; if (used.run_star) fx.star = PW.star.d; if (used.run_fire) fx.fire = PW.fire.d;
   startLevel(); renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt), 1300); }
@@ -248,7 +252,7 @@ let fxKey = '';
 function renderFx(){
   const keys = []; if (big) keys.push('big'); for (const k in fx) if (fx[k] > 0) keys.push(k);
   const key = keys.join(','), box = $('fx');
-  if (key !== fxKey){ fxKey = key; box.innerHTML = keys.map(k => k === 'big' ? `<div class="fx">🍡 большой</div>` : `<div class="fx${PW[k].good?'':' bad'}" data-k="${k}">${PW[k].e} <b></b><i></i></div>`).join(''); }
+  if (key !== fxKey){ fxKey = key; box.innerHTML = keys.map(k => k === 'big' ? `<div class="fx">🍡 big</div>` : `<div class="fx${PW[k].good?'':' bad'}" data-k="${k}">${PW[k].e} <b></b><i></i></div>`).join(''); }
   for (const el of box.children){ const k = el.dataset.k; if (!k) continue; const s = String(Math.ceil(fx[k]/60)), b = el.firstElementChild;
     if (b.textContent !== s) b.textContent = s; el.lastElementChild.style.width = (fx[k]/PW[k].d*100) + '%'; }
 }
@@ -275,7 +279,7 @@ function applyPw(k){
 function hurt(){
   if (p.inv > 0 || fx.star > 0 || state !== 'play') return;
   shake = 10; haptic('hit');
-  if (big){ big = false; setSize(curSize()); p.inv = 110; sfx.shrink(); toast('Моти уменьшился!', false); renderFx(); return; }
+  if (big){ big = false; setSize(curSize()); p.inv = 110; sfx.shrink(); toast('Moti shrank!', false); renderFx(); return; }
   lives--; updHud(); sfx.hurt(); shake = 12;
   if (lives <= 0) return gameOver();
   fx.tiny = 0; setSize(curSize()); renderFx();
@@ -289,29 +293,32 @@ function fellInPit(){
   p = newPlayer(c + .1, y + 1 - .86); p.inv = 100; cam = Math.max(0, p.x*T - W*.38);
 }
 function gameOver(){
+  $('oEarn').textContent = `🪙 Coins earned: ${runCoins}` + (lvl > 1 ? ` · bonus level ${lvl} reset — build it up again from 1!` : ' · the reward grows every level!');
   state = 'over'; $('pad').classList.add('hide');
   const isNew = score > best; if (isNew){ best = score; store.set(best); }
   setTimeout(()=>{ $('final').textContent = score; $('best').textContent = best; $('oLvl').textContent = lvl; $('bestStart').textContent = best;
     $('newBest').classList.toggle('hide', !isNew); renderBoosts(); $('over').classList.remove('hide'); $('fx').innerHTML = ''; fxKey = ''; }, 700);
 }
 function levelClear(){
-  state = 'clear'; sfx.win(); haptic('win'); score += 100 + lvl*20;
+  state = 'clear'; sfx.win(); haptic('win'); score += 100 + lvl*50;
+  { const rw = 40*lvl; addCoins(rw); runCoins += rw; let ex = ''; if (lvl % 3 === 0){ lives++; updHud(); ex = ' and +1 ❤️'; }
+    $('cReward').textContent = `🎁 Reward for level ${lvl}: +${rw} 🪙${ex} · next one: +${40*(lvl+1)} 🪙`; }
   $('pad').classList.add('hide');
   setTimeout(()=>{ $('cLvl').textContent = lvl; $('cBuns').textContent = lvlBuns; $('cScore').textContent = score; startBonus(); $('clear').classList.remove('hide'); }, 900);
 }
 // ---------- бонус-раунд ----------
 const GOOD = [
-  { e:'🍡', n:'Начнёшь большим Моти!',  f:() => { big = true; } },
-  { e:'❤️', n:'+1 жизнь!',               f:() => { lives++; } },
-  { e:'🍥', n:'+15 булочек!',           f:() => { buns += 15; score += 150; } },
-  { e:'⭐', n:'Старт со звездой!',       f:() => { pend.star = PW.star.d; } },
-  { e:'🪶', n:'Старт с двойным прыжком!', f:() => { pend.dbl = PW.dbl.d; } },
-  { e:'🔥', n:'Старт с огнём!',          f:() => { pend.fire = PW.fire.d; } },
+  { e:'🍡', n:'You’ll start as Big Moti!',  f:() => { big = true; } },
+  { e:'❤️', n:'+1 life!',               f:() => { lives++; } },
+  { e:'🍥', n:'+15 buns!',           f:() => { buns += 15; score += 150; } },
+  { e:'⭐', n:'Start with a star!',       f:() => { pend.star = PW.star.d; } },
+  { e:'🪶', n:'Start with double jump!', f:() => { pend.dbl = PW.dbl.d; } },
+  { e:'🔥', n:'Start with fire!',          f:() => { pend.fire = PW.fire.d; } },
 ];
 const BAD = [
-  { e:'🐌', n:'Ой! Начнёшь медленным',   f:() => { pend.slow = PW.slow.d; } },
-  { e:'🔹', n:'Ой! Начнёшь мини-Моти',   f:() => { pend.tiny = PW.tiny.d; } },
-  { e:'💸', n:'Ой! −10 булочек',         f:() => { buns = Math.max(0, buns - 10); score = Math.max(0, score - 100); } },
+  { e:'🐌', n:'Oops! You’ll start slow',   f:() => { pend.slow = PW.slow.d; } },
+  { e:'🔹', n:'Oops! You’ll start as Mini Moti',   f:() => { pend.tiny = PW.tiny.d; } },
+  { e:'💸', n:'Oops! −10 buns',         f:() => { buns = Math.max(0, buns - 10); score = Math.max(0, score - 100); } },
 ];
 let pend = {}, bonusSet = null;
 function startBonus(){
@@ -329,7 +336,7 @@ document.querySelectorAll('.qb').forEach(b => b.onclick = () => {
     const win = i === bonusSet.gi, res = win ? bonusSet.good : bonusSet.bad, oth = win ? bonusSet.bad : bonusSet.good;
     res.f(); updHud();
     b.classList.add(win ? 'good' : 'bad'); b.querySelector('.ic').textContent = res.e;
-    other.classList.add('dim', win ? 'bad' : 'good'); other.querySelector('.ic').textContent = oth.e; other.querySelector('.lbl').textContent = 'тут было: ' + oth.n;
+    other.classList.add('dim', win ? 'bad' : 'good'); other.querySelector('.ic').textContent = oth.e; other.querySelector('.lbl').textContent = 'this one had: ' + oth.n;
     $('bResult').textContent = (win ? '🎉 ' : '😵 ') + res.n; $('cBuns').textContent = buns; $('cScore').textContent = score;
     if (win){ sfx.good(); haptic('win'); } else { sfx.bad(); haptic('hit'); }
     $('nextBtn').classList.remove('hide');
@@ -595,21 +602,21 @@ let last = performance.now();
 function loop(now){ perfTick(now-last); const dt = Math.min(2, (now-last)/16.67); last = now; t += dt; update(dt); draw(); requestAnimationFrame(loop); }
 genLevel(1); p = newPlayer(); requestAnimationFrame(loop);
 
-// ---------- бонусы из Mochi Casino ----------
-const MYB = {"run_big": {"e": "🍡", "n": "Старт большим", "d": "Начнёшь большим Моти", "p": 150}, "run_life": {"e": "❤️", "n": "+1 жизнь", "d": "4 жизни вместо 3", "p": 200}, "run_star": {"e": "⭐", "n": "Звезда на старте", "d": "8 секунд неуязвимости", "p": 250}, "run_fire": {"e": "🔥", "n": "Огонь на старте", "d": "10 секунд огненных шариков", "p": 300}};
+// ---------- бонусы из Moti Game: Bonus Casino ----------
+const MYB = {"run_big": {"e": "🍡", "n": "Start big", "d": "Start as Big Moti", "p": 150}, "run_life": {"e": "❤️", "n": "+1 life", "d": "4 lives instead of 3", "p": 200}, "run_star": {"e": "⭐", "n": "Starting star", "d": "8 seconds of invincibility", "p": 250}, "run_fire": {"e": "🔥", "n": "Starting fire", "d": "10 seconds of fireballs", "p": 300}};
 function getBoosts(){ try{ return JSON.parse(localStorage.getItem('mochi_boosts')) || {}; }catch(e){ return {}; } }
 function setBoosts(b){ try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){} }
 const boostOff = {};
 function renderBoosts(){
   const b = getBoosts(), own = Object.keys(MYB).filter(k => b[k] > 0);
   document.querySelectorAll('.boostBox').forEach(el => {
-    if (!own.length){ el.innerHTML = '<div class="bnone">🎰 Бонусы для этой игры можно купить в Mochi Casino</div>'; return; }
-    el.innerHTML = '<div class="bt">🎰 Бонусы из казино — нажми, чтобы выключить:</div>' + own.map(k => `<span class="bp ${boostOff[k] ? 'off' : ''}" data-k="${k}">${MYB[k].e} ${MYB[k].n} ×${b[k]}</span>`).join('');
+    if (!own.length){ el.innerHTML = '<div class="bnone">🎰 Buy boosts for this game in Moti Game: Bonus Casino</div>'; return; }
+    el.innerHTML = '<div class="bt">🎰 Your boosts — tap one to switch it off:</div>' + own.map(k => `<span class="bp ${boostOff[k] ? 'off' : ''}" data-k="${k}">${MYB[k].e} ${MYB[k].n} ×${b[k]}</span>`).join('');
     el.querySelectorAll('.bp').forEach(s => s.onclick = () => { boostOff[s.dataset.k] = !boostOff[s.dataset.k]; renderBoosts(); });
   });
 }
 function takeBoosts(){ const b = getBoosts(), used = {}; for (const k in MYB) if (b[k] > 0 && !boostOff[k]){ b[k]--; used[k] = 1; } setBoosts(b); return used; }
-function boostToast(used){ const n = Object.keys(used).map(k => MYB[k].e).join(' '); return n ? '🎰 Бонусы: ' + n : ''; }
+function boostToast(used){ const n = Object.keys(used).map(k => MYB[k].e).join(' '); return n ? '🎰 Boosts: ' + n : ''; }
 renderBoosts();
 
 // ---------- управление ----------
@@ -639,7 +646,7 @@ $('playBtn').onclick = newGame; $('againBtn').onclick = newGame;
 $('nextBtn').onclick = () => { lvl++; for (const k in pend) fx[k] = pend[k]; if (pend.tiny) fx.tiny = pend.tiny; pend = {}; startLevel(); };
 document.querySelectorAll('.menuBtn').forEach(b => b.onclick = () => location.href = MENU_URL);
 $('shareBtn').onclick = () => {
-  const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href.replace(/[^/]*$/, '')) + '&text=' + encodeURIComponent(`Я дошёл до ${lvl} уровня и набрал ${score} очков в Mochi Run 🍥 Сможешь лучше?`);
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href.replace(/[^/]*$/, '')) + '&text=' + encodeURIComponent(`I reached level ${lvl} and scored ${score} points in Moti Game: Run 🍥 Can you do better?`);
   tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
 };
 })();

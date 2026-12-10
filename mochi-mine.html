@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mochi Miner</title>
+<title>Moti Game: Miner</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -65,59 +65,61 @@
 
 <div id="start" class="ui">
   <div class="card">
-    <h1>MOCHI <span>MINER</span></h1>
-    <p>Копай киркой камни и руды ⛏ В рудах прячутся алмазы 💎 — но не во всех! Собери нужное число алмазов, и откроется люк на следующий уровень.</p>
+    <h1>MOTI GAME<br><span>MINER</span></h1>
+    <p>Dig through rocks and ore with your pickaxe ⛏ Ore may hide diamonds 💎 — or a trap! Collect enough diamonds to open the hatch to the next mine. Deeper mines pay bigger coin rewards 🪙.</p>
     <div class="legend">
-      <div>💎 Алмаз</div><div>🪙 Золото → магазин</div>
-      <div>💣 Бомба — беги!</div><div>🕷 Паук-ловушка</div>
-      <div>☠️ Ядовитый газ</div><div>🦇 Летучие мыши</div>
+      <div>💎 Diamond</div><div>🪙 Gold → shop</div>
+      <div>💣 Bomb — run!</div><div>🕷 Spider trap</div>
+      <div>☠️ Poison gas</div><div>🦇 Bats</div>
     </div>
-    <p>Слева — джойстик, справа — удар киркой. Мышей и пауков тоже можно бить. После каждого уровня — бонус-раунд!</p>
+    <p>Joystick on the left, pickaxe on the right. You can hit bats and spiders too. Every level ends with a bonus round!</p>
     <div class="boostBox"></div>
-    <div class="row">🏆 Рекорд: <span id="bestStart">0</span> 💎</div>
-    <button id="playBtn">ИГРАТЬ</button><br>
-    <button class="alt menuBtn">← В меню</button>
+    <div class="row">🏆 Best: <span id="bestStart">0</span> 💎</div>
+    <button id="playBtn">PLAY</button><br>
+    <button class="alt menuBtn">← Menu</button>
   </div>
 </div>
 
 <div id="bonusUi" class="ui hide">
   <div class="card">
-    <h1>Бонус-раунд ⛏</h1>
-    <p>Выбери одну руду и ударь киркой!<br>В одной — сокровище, в другой — ловушка.</p>
+    <h1>Bonus round ⛏</h1>
+    <p id="bReward" style="color:#e8457a;font-weight:800;font-size:14px"></p>
+    <p>Pick one ore and hit it with your pickaxe!<br>One holds treasure, the other a trap.</p>
     <div class="rocks">
       <div class="rock" data-i="0"><span class="sp" style="left:18px;top:16px">✨</span><span class="sp" style="right:16px;bottom:22px;animation-delay:.6s">✨</span><span class="ic">🪨</span><span class="lbl"></span></div>
       <div class="rock" data-i="1"><span class="sp" style="right:18px;top:18px;animation-delay:.3s">✨</span><span class="sp" style="left:16px;bottom:20px;animation-delay:.9s">✨</span><span class="ic">🪨</span><span class="lbl"></span></div>
     </div>
     <div id="bResult"></div>
-    <button id="bonusNext" class="hide">В магазин →</button>
+    <button id="bonusNext" class="hide">To the shop →</button>
   </div>
 </div>
 
 <div id="shopUi" class="ui hide">
   <div class="card">
-    <h1>Уровень <span id="sLvl">1</span> пройден! ⛏</h1>
+    <h1>Level <span id="sLvl">1</span> cleared! ⛏</h1>
     <div class="row"><span>💎 <span id="sDia">0</span></span><span>🪙 <span id="sGold">0</span></span></div>
-    <p>Магазин шахтёра:</p>
+    <p>Miner’s shop:</p>
     <div class="shop">
       <button id="bPick"></button>
       <button id="bLamp"></button>
       <button id="bHeart"></button>
       <button id="bHeal"></button>
     </div>
-    <button id="nextBtn">ГЛУБЖЕ ↓</button>
+    <button id="nextBtn">DEEPER ↓</button>
   </div>
 </div>
 
 <div id="over" class="ui hide">
   <div class="card">
-    <h1>Моти устал 🥺</h1>
+    <h1>Moti is tired 🥺</h1>
     <div class="big"><span id="final">0</span> 💎</div>
-    <div id="newBest" class="new hide">НОВЫЙ РЕКОРД!</div>
-    <div class="row"><span>🏆 <span id="best">0</span></span><span>⛰ Ур. <span id="oLvl">1</span></span></div>
+    <div id="newBest" class="new hide">NEW RECORD!</div>
+    <div class="row"><span>🏆 <span id="best">0</span></span><span>⛰ Lv. <span id="oLvl">1</span></span></div>
+    <p id="oEarn" style="color:#e8457a;font-weight:800;font-size:14px"></p>
     <div class="boostBox"></div>
-    <button id="againBtn">ЕЩЁ РАЗ</button><br>
-    <button id="shareBtn" class="alt">Похвастаться 📣</button>
-    <button class="alt menuBtn">← В меню</button>
+    <button id="againBtn">PLAY AGAIN</button><br>
+    <button id="shareBtn" class="alt">Share 📣</button>
+    <button class="alt menuBtn">← Menu</button>
   </div>
 </div>
 
@@ -233,9 +235,11 @@ function startLevel(keepHp){
   cam.x = p.x*T; cam.y = p.y*T; state = 'play'; updHud();
   ['start','shopUi','bonusUi','over'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
   if (isTouch) ['joyZone','joy','pick'].forEach(id => $(id).classList.remove('hide'));
-  toast(`Шахта ${lvl}: найди ${quota} 💎`);
+  toast(`Mine ${lvl}: find ${quota} 💎`);
 }
-function newGame(){ lvl = 1; gold = 0; diaTotal = 0; up = { pick:0, lamp:0, maxHp:3 }; p = null;
+function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
+let runCoins = 0;
+function newGame(){ runCoins = 0; lvl = 1; gold = 0; diaTotal = 0; up = { pick:0, lamp:0, maxHp:3 }; p = null;
   const used = takeBoosts();
   if (used.mine_pick) up.pick = 1; if (used.mine_lamp) up.lamp = 1; if (used.mine_heart) up.maxHp = 4; if (used.mine_gold) gold = 30;
   startLevel(false); renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt, 2000), 1700); }
@@ -252,6 +256,7 @@ function hurt(dmg=1, fromX, fromY){
   if (p.hp <= 0) gameOver();
 }
 function gameOver(){
+  $('oEarn').textContent = `🪙 Coins earned: ${runCoins}` + (lvl > 1 ? ` · bonus level ${lvl} reset — build it up again from 1!` : ' · the reward grows with every mine!');
   state = 'over'; ['joyZone','joy','pick'].forEach(id => $(id).classList.add('hide'));
   const isNew = diaTotal > best; if (isNew){ best = diaTotal; store.set(best); }
   setTimeout(()=>{ $('final').textContent = diaTotal; $('best').textContent = best; $('oLvl').textContent = lvl; $('bestStart').textContent = best;
@@ -259,6 +264,8 @@ function gameOver(){
 }
 function levelDone(){
   state = 'shop'; sfx.win(); haptic('win'); input.x = input.y = 0;
+  { const rw = 50*lvl, g = 5*lvl; addCoins(rw); runCoins += rw; gold += g; let ex = ''; if (lvl % 3 === 0){ p.hp = up.maxHp; ex = ' and a full heal ❤️'; }
+    $('bReward').textContent = `🎁 Reward for mine ${lvl}: +${rw} 🪙 coins, +${g} gold${ex} · next one: +${50*(lvl+1)} 🪙`; updHud(); }
   ['joyZone','joy','pick'].forEach(id => $(id).classList.add('hide'));
   if (diaTotal > best){ best = diaTotal; store.set(best); }
   setTimeout(startBonus, 500);
@@ -267,16 +274,16 @@ function openShop(){ $('bonusUi').classList.add('hide'); $('sLvl').textContent =
 
 // ---------- бонус-раунд ----------
 const GOOD = [
-  { e:'💰', n: () => `Клад! +${10+lvl*4} 🪙`, f: () => { gold += 10 + lvl*4; } },
-  { e:'💎', n: () => 'Жеода! +3 💎', f: () => { diaTotal += 3; } },
-  { e:'❤️', n: () => '+1 сердце навсегда!', f: () => { if (up.maxHp < 7){ up.maxHp++; } p.hp = up.maxHp; } },
-  { e:'⛏', n: () => 'Кирка улучшена бесплатно!', f: () => { if (up.pick < 5) up.pick++; else gold += 20; } },
-  { e:'🔦', n: () => 'Фонарь стал ярче!', f: () => { if (up.lamp < 4) up.lamp++; else gold += 15; } },
+  { e:'💰', n: () => `Treasure! +${10+lvl*4} 🪙`, f: () => { gold += 10 + lvl*4; } },
+  { e:'💎', n: () => 'Geode! +3 💎', f: () => { diaTotal += 3; } },
+  { e:'❤️', n: () => '+1 heart forever!', f: () => { if (up.maxHp < 7){ up.maxHp++; } p.hp = up.maxHp; } },
+  { e:'⛏', n: () => 'Free pickaxe upgrade!', f: () => { if (up.pick < 5) up.pick++; else gold += 20; } },
+  { e:'🔦', n: () => 'Your lamp got brighter!', f: () => { if (up.lamp < 4) up.lamp++; else gold += 15; } },
 ];
 const BAD = [
-  { e:'🪨', n: () => 'Обвал! −1 ❤', f: () => { if (p.hp > 1) p.hp--; else gold = Math.max(0, gold - 5); } },
-  { e:'🐀', n: () => 'Крыса утащила половину золота!', f: () => { gold = Math.floor(gold/2); } },
-  { e:'💣', n: () => 'Бум! −1 ❤ и −3 🪙', f: () => { if (p.hp > 1) p.hp--; gold = Math.max(0, gold - 3); } },
+  { e:'🪨', n: () => 'Cave-in! −1 ❤', f: () => { if (p.hp > 1) p.hp--; else gold = Math.max(0, gold - 5); } },
+  { e:'🐀', n: () => 'A rat stole half your gold!', f: () => { gold = Math.floor(gold/2); } },
+  { e:'💣', n: () => 'Boom! −1 ❤ and −3 🪙', f: () => { if (p.hp > 1) p.hp--; gold = Math.max(0, gold - 3); } },
 ];
 let bonusSet = null;
 function startBonus(){
@@ -297,7 +304,7 @@ document.querySelectorAll('.rock').forEach(r => r.onclick = () => {
     const win = i === bonusSet.goodIdx, res = win ? bonusSet.good : bonusSet.bad, oth = win ? bonusSet.bad : bonusSet.good;
     const text = res.n(); res.f();
     r.classList.add(win ? 'good' : 'bad'); r.querySelector('.ic').textContent = res.e;
-    other.classList.add('dim', win ? 'bad' : 'good'); other.querySelector('.ic').textContent = oth.e; other.querySelector('.lbl').textContent = 'тут было: ' + oth.n();
+    other.classList.add('dim', win ? 'bad' : 'good'); other.querySelector('.ic').textContent = oth.e; other.querySelector('.lbl').textContent = 'this one had: ' + oth.n();
     $('bResult').textContent = (win ? '🎉 ' : '😵 ') + text;
     if (win){ sfx.dia(); haptic('win'); } else { sfx.trap(); haptic('hit'); }
     if (diaTotal > best){ best = diaTotal; store.set(best); }
@@ -308,10 +315,10 @@ $('bonusNext').onclick = openShop;
 const cost = { pick: () => 8 + up.pick*10, lamp: () => 6 + up.lamp*8, heart: () => 15 + (up.maxHp-3)*10, heal: () => 4 };
 function renderShop(){
   $('sGold').textContent = gold;
-  $('bPick').innerHTML = `<span>⛏ Кирка ур.${up.pick+2} — копает быстрее</span><span>🪙${cost.pick()}</span>`; $('bPick').disabled = gold < cost.pick() || up.pick >= 5;
-  $('bLamp').innerHTML = `<span>🔦 Фонарь ярче</span><span>🪙${cost.lamp()}</span>`; $('bLamp').disabled = gold < cost.lamp() || up.lamp >= 4;
-  $('bHeart').innerHTML = `<span>❤ +1 сердце</span><span>🪙${cost.heart()}</span>`; $('bHeart').disabled = gold < cost.heart() || up.maxHp >= 7;
-  $('bHeal').innerHTML = `<span>🩹 Вылечиться полностью</span><span>🪙${cost.heal()}</span>`; $('bHeal').disabled = gold < cost.heal() || p.hp >= up.maxHp;
+  $('bPick').innerHTML = `<span>⛏ Pickaxe Lv.${up.pick+2} — digs faster</span><span>🪙${cost.pick()}</span>`; $('bPick').disabled = gold < cost.pick() || up.pick >= 5;
+  $('bLamp').innerHTML = `<span>🔦 Brighter lamp</span><span>🪙${cost.lamp()}</span>`; $('bLamp').disabled = gold < cost.lamp() || up.lamp >= 4;
+  $('bHeart').innerHTML = `<span>❤ +1 heart</span><span>🪙${cost.heart()}</span>`; $('bHeart').disabled = gold < cost.heart() || up.maxHp >= 7;
+  $('bHeal').innerHTML = `<span>🩹 Full heal</span><span>🪙${cost.heal()}</span>`; $('bHeal').disabled = gold < cost.heal() || p.hp >= up.maxHp;
 }
 $('bPick').onclick = () => { gold -= cost.pick(); up.pick++; sfx.gold(); renderShop(); };
 $('bLamp').onclick = () => { gold -= cost.lamp(); up.lamp++; sfx.gold(); renderShop(); };
@@ -359,12 +366,12 @@ function breakTile(x, y, c){
   if (c === 3){
     const k = ore[x+','+y];
     if (k === 'dia'){ lvlDia++; diaTotal++; float(cx, cy, '+1 💎', '#7fe8ff'); sfx.dia(); haptic('win'); chips(cx, cy, '#7fe8ff', 20, .14);
-      if (lvlDia === quota){ setTimeout(()=>{ sfx.open(); toast('Люк открыт! Ищи стрелку ➜', 2200); }, 300); } }
+      if (lvlDia === quota){ setTimeout(()=>{ sfx.open(); toast('Hatch open! Follow the arrow ➜', 2200); }, 300); } }
     else if (k === 'gold'){ const g = 4 + Math.floor(Math.random()*4); gold += g; float(cx, cy, `+${g} 🪙`, '#ffd34a'); sfx.gold(); }
-    else if (k === 'bomb'){ bombs.push({ x: cx, y: cy, fuse: 110 }); sfx.trap(); haptic('hit'); toast('💣 Бомба! Беги!', 1200); }
-    else if (k === 'spider'){ spawnEnemy('spider', cx, cy); sfx.trap(); haptic('hit'); toast('🕷 Паук!', 1000); }
-    else if (k === 'gas'){ gases.push({ x: cx, y: cy, l: 360 }); sfx.trap(); haptic('hit'); toast('☠️ Ядовитый газ!', 1000); }
-    else { float(cx, cy, 'пусто…', '#ccc'); sfx.empty(); }
+    else if (k === 'bomb'){ bombs.push({ x: cx, y: cy, fuse: 110 }); sfx.trap(); haptic('hit'); toast('💣 Bomb! Run!', 1200); }
+    else if (k === 'spider'){ spawnEnemy('spider', cx, cy); sfx.trap(); haptic('hit'); toast('🕷 Spider!', 1000); }
+    else if (k === 'gas'){ gases.push({ x: cx, y: cy, l: 360 }); sfx.trap(); haptic('hit'); toast('☠️ Poison gas!', 1000); }
+    else { float(cx, cy, 'empty…', '#ccc'); sfx.empty(); }
   }
   updHud();
 }
@@ -605,21 +612,21 @@ let last = performance.now();
 function loop(now){ perfTick(now-last); const dt = Math.min(2, (now-last)/16.67); last = now; t += dt; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
-// ---------- бонусы из Mochi Casino ----------
-const MYB = {"mine_pick": {"e": "⛏", "n": "Кирка ур.2", "d": "Начнёшь с улучшенной киркой", "p": 300}, "mine_lamp": {"e": "🔦", "n": "Яркий фонарь", "d": "Видно дальше с самого начала", "p": 150}, "mine_heart": {"e": "❤️", "n": "+1 сердце", "d": "4 сердца вместо 3", "p": 250}, "mine_gold": {"e": "🪙", "n": "+30 золота", "d": "Сразу на покупки в магазине шахтёра", "p": 200}};
+// ---------- бонусы из Moti Game: Bonus Casino ----------
+const MYB = {"mine_pick": {"e": "⛏", "n": "Pickaxe Lv.2", "d": "Start with an upgraded pickaxe", "p": 300}, "mine_lamp": {"e": "🔦", "n": "Bright lamp", "d": "See farther from the start", "p": 150}, "mine_heart": {"e": "❤️", "n": "+1 heart", "d": "4 hearts instead of 3", "p": 250}, "mine_gold": {"e": "🪙", "n": "+30 gold", "d": "Spend it in the miner's shop right away", "p": 200}};
 function getBoosts(){ try{ return JSON.parse(localStorage.getItem('mochi_boosts')) || {}; }catch(e){ return {}; } }
 function setBoosts(b){ try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){} }
 const boostOff = {};
 function renderBoosts(){
   const b = getBoosts(), own = Object.keys(MYB).filter(k => b[k] > 0);
   document.querySelectorAll('.boostBox').forEach(el => {
-    if (!own.length){ el.innerHTML = '<div class="bnone">🎰 Бонусы для этой игры можно купить в Mochi Casino</div>'; return; }
-    el.innerHTML = '<div class="bt">🎰 Бонусы из казино — нажми, чтобы выключить:</div>' + own.map(k => `<span class="bp ${boostOff[k] ? 'off' : ''}" data-k="${k}">${MYB[k].e} ${MYB[k].n} ×${b[k]}</span>`).join('');
+    if (!own.length){ el.innerHTML = '<div class="bnone">🎰 Buy boosts for this game in Moti Game: Bonus Casino</div>'; return; }
+    el.innerHTML = '<div class="bt">🎰 Your boosts — tap one to switch it off:</div>' + own.map(k => `<span class="bp ${boostOff[k] ? 'off' : ''}" data-k="${k}">${MYB[k].e} ${MYB[k].n} ×${b[k]}</span>`).join('');
     el.querySelectorAll('.bp').forEach(s => s.onclick = () => { boostOff[s.dataset.k] = !boostOff[s.dataset.k]; renderBoosts(); });
   });
 }
 function takeBoosts(){ const b = getBoosts(), used = {}; for (const k in MYB) if (b[k] > 0 && !boostOff[k]){ b[k]--; used[k] = 1; } setBoosts(b); return used; }
-function boostToast(used){ const n = Object.keys(used).map(k => MYB[k].e).join(' '); return n ? '🎰 Бонусы: ' + n : ''; }
+function boostToast(used){ const n = Object.keys(used).map(k => MYB[k].e).join(' '); return n ? '🎰 Boosts: ' + n : ''; }
 renderBoosts();
 
 // ---------- джойстик ----------
@@ -650,7 +657,7 @@ $('playBtn').onclick = newGame; $('againBtn').onclick = newGame;
 $('nextBtn').onclick = () => { lvl++; startLevel(true); };
 document.querySelectorAll('.menuBtn').forEach(b => b.onclick = () => location.href = MENU_URL);
 $('shareBtn').onclick = () => {
-  const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href.replace(/[^/]*$/, '')) + '&text=' + encodeURIComponent(`Я добыл ${diaTotal} 💎 и спустился на ${lvl} уровень в Mochi Miner ⛏ Сможешь больше?`);
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href.replace(/[^/]*$/, '')) + '&text=' + encodeURIComponent(`I mined ${diaTotal} 💎 and got down to level ${lvl} in Moti Game: Miner ⛏ Can you beat that?`);
   tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
 };
 })();
