@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Moti Game: Online</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -116,7 +120,7 @@
 
 <script>
 (() => {
-const MENU_URL = 'index.html';
+const MENU_URL = 'index.html?v=20261210';
 const tg = window.Telegram && Telegram.WebApp;
 if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#3d7a3a'); tg.setBackgroundColor('#3d7a3a'); tg.disableVerticalSwipes && tg.disableVerticalSwipes();
   tg.BackButton.show(); tg.BackButton.onClick(()=>{ if (!$('panel').classList.contains('hide')) closePanel(); else { save(); location.href = MENU_URL; } }); }catch(e){} }
@@ -453,9 +457,14 @@ function genWorld4(){
   place('cage', 12, 1); place('gummyb', 12, 1); place('lolli', 10, 1); place('chocog', 10, 2); place('cookie', 10, 2); place('cupcake', 9, 3); place('candyk', 10, 3);
   spawnMon('gummyk', CX-12+.5, CY+.5); spawnMon('kraken', CX+22+.5, CY+3+.5); spawnMon('bitter', CX+.5, CY-32+.5);
 }
+// сложность: монстры крепче, бьют сильнее, быстрее и чаще
+const DIFF = { hp:1.8, atk:1.6, sp:1.2, aggro:1.35, rate:1.3, boss:1.35 };
+function bossDone(type){ if (P.bk && P.bk[type]) return true; const q = QUESTS[P.q]; return !!(q && q.t === 'kill' && q.m.includes(type) && P.qp >= q.n); }
+const gateOpen = g => g === 1 ? (P.q >= CH1 || bossDone('boss')) : g === 2 ? (P.q >= CH2 || bossDone('dark')) : (P.q >= CH3 || bossDone('devourer'));
 function spawnMon(type, x, y){
   const [a, b] = LVLR[type], lvl = Math.floor(rnd(a, b+1)), M = MON[type];
   const m = { type, lvl, x, y, hx:x, hy:y, maxHp: Math.round(M.hp*(1 + (lvl-a)*.25)), atk: M.atk*(1 + (lvl-a)*.15), vx:0, vy:0, cd:0, aggro:null, hurt:0, t:Math.random()*100, wander:0, dead:0, slam:0 };
+  if (!M.passive){ m.maxHp = Math.round(m.maxHp*DIFF.hp); m.atk *= DIFF.atk; }
   m.hp = m.maxHp; mons.push(m); return m;
 }
 const solidAt = (x, y) => { const tx = Math.floor(x), ty = Math.floor(y); if (tx<0||ty<0||tx>=MW||ty>=MH) return true; return !!SOLID[map[ty][tx]]; };
@@ -562,7 +571,7 @@ function killMon(m, byPlayer){
   m.dead = m.summon ? 1e9 : isBoss(m) ? 3600 : 600 + Math.random()*300; m.hp = 0;
   burst(m.x, m.y, MON[m.type].col, 18, .12);
   if (!byPlayer) return;
-  const M = MON[m.type]; sfx.kill();
+  const M = MON[m.type]; sfx.kill(); if (M.boss){ P.bk = P.bk || {}; P.bk[m.type] = 1; }
   const xp = Math.round(M.xp * (1 + (m.lvl - LVLR[m.type][0])*.3) * (m.lvl < P.lvl - 4 ? .3 : 1) * (m.arena ? .35 : 1)); addXp(xp); float(m.x, m.y - 1, `+${xp} XP`, '#7fe8ff');
   const g = Math.floor(rnd(M.g[0], M.g[1]+1)); for (let i=0;i<Math.min(g, 6);i++) drops.push({ k:'gold', v: Math.ceil(g/Math.min(g,6)), x: m.x + rnd(-.4,.4), y: m.y + rnd(-.4,.4), t:0 });
   for (const [id, ch] of M.drops) if (Math.random() < ch) drops.push({ k:id, x: m.x + rnd(-.3,.3), y: m.y + rnd(-.3,.3), t:0 });
@@ -581,7 +590,7 @@ function hurtPlayer(raw, from){
   float(P.x, P.y - .6, '-' + d, '#ff6b81');
   if (from){ const dx = P.x - from.x, dy = P.y - from.y, dl = Math.hypot(dx,dy)||1; moveEnt(P, dx/dl*.25, dy/dl*.25); }
   if (P.hp <= 0){ if ((P.streak||1) > 1) chat('', `💔 Bonus level ${P.streak} lost — build it up again from 1`, true); P.streak = 1;
-    P.hp = 0; P.dead = 120; haptic('hit'); const lost = Math.floor(P.gold*.1); P.gold -= lost;
+    P.hp = 0; P.dead = 120; haptic('hit'); const lost = Math.floor(P.gold*.2); P.gold -= lost;
     toast(`💀 Moti fell… ${lost ? '−' + lost + ' 🪙' : ''}`, 2200); for (const m of mons) if (m.aggro === 'p') m.aggro = null; }
   updHud();
 }
@@ -655,7 +664,7 @@ function arenaTick(dt){
 function skill(i){
   if (P.dead) return;
   if (i === 2){ if (P.sk[2] > 0) return; if (P.pot <= 0){ toast('No potions 🥺 Buy some from the Merchant'); return; }
-    P.pot--; P.hp = Math.min(stats().maxHp, P.hp + stats().maxHp*.45); P.sk[2] = 120; sfx.pot(); haptic('med'); burst(P.x, P.y, '#ff7a8a', 16); float(P.x, P.y-.7, '+❤', '#ff7a8a'); updHud(); return; }
+    P.pot--; P.hp = Math.min(stats().maxHp, P.hp + stats().maxHp*.35); P.sk[2] = 200; sfx.pot(); haptic('med'); burst(P.x, P.y, '#ff7a8a', 16); float(P.x, P.y-.7, '+❤', '#ff7a8a'); updHud(); return; }
   if (i === 0){ if (P.lvl < 3){ toast('🌀 Unlocks at level 3'); return; } if (P.sk[0] > 0) return;
     P.sk[0] = 360; sfx.whirl(); haptic('heavy'); fxs.push({ k:'whirl', x:P.x, y:P.y, l:24 });
     for (const m of mons) if (!m.dead && Math.hypot(m.x-P.x, m.y-P.y) < 2.1) hitMon(m, dmgCalc(stats().atk*1.6, 0)); return; }
@@ -670,6 +679,7 @@ function SOLID13(e){ const c = map[Math.floor(e.y)] && map[Math.floor(e.y)][Math
 function shoot(m, ang, sp, dmg, col, r=.16){ eprojs.push({ x:m.x, y:m.y - .1, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, l:90, dmg, col, r }); }
 function ring(m, n, sp, dmg, col){ const o = Math.random()*6.28; for (let i=0;i<n;i++) shoot(m, o + i/n*Math.PI*2, sp, dmg, col, .2); }
 function bossAI(m, M, dt, dx, dy){
+  dt *= DIFF.boss;
   m.slam += dt; m.t1 = (m.t1||0) + dt; m.t2 = (m.t2||0) + dt;
   const a = Math.atan2(dy, dx);
   if (m.slam > M.slamT){ m.slam = 0; fxs.push({ k:'slam', x:m.x, y:m.y, l:30, col: m.type === 'yeti' ? '160,220,255' : m.type === 'dragon' ? '255,120,40' : m.type === 'dark' ? '150,80,255' : '126,217,87' }); sfx.boom(); haptic('heavy');
@@ -715,6 +725,7 @@ function bossAI(m, M, dt, dx, dy){
       toast('👻 The Dark Lord summons wraiths!', 1200); } }
 }
 function enterWorld(w){
+  w = Math.max(1, Math.min(4, w|0));
   P.world = w; genWorld(w); makeBots(); spawnPlayer(); lastZone = -1; cam.x = P.x*T; cam.y = P.y*T;
   seq([300,450,600,900],.08,'sine',.07); haptic('heavy'); fxs.push({ k:'ult', x:P.x, y:P.y, l:30 });
   toast(w === 4 ? '🍭 Sweet Kingdom' : w === 3 ? '🌌 Sky Realm' : w === 2 ? '🌀 New Lands' : '🌀 Moti Village', 1800); updHud(); save();
@@ -791,7 +802,7 @@ function openShop(tab){
   const SHOP = P.world === 4 ? SHOP4 : P.world === 3 ? SHOP3 : P.world === 2 ? SHOP2 : SHOP1;
   const buy = SHOP.map(id => { const it = ITEMS[id];
     return `<div class="it"><div class="e">${it.e}</div><div class="n">${it.n}<small>${it.t==='w' ? 'attack +'+it.atk : 'defense +'+it.def+', health +'+it.hp}</small></div><button ${P.gold < it.price ? 'disabled' : ''} onclick="window.__buy('${id}')">${it.price} 🪙</button></div>`; }).join('');
-  const pot = `<div class="it"><div class="e">🧪</div><div class="n">Health potion<small>heals 45% health. You have: ${P.pot}</small></div><button ${P.gold < POTION.price ? 'disabled' : ''} onclick="window.__buy('potion')">${POTION.price} 🪙</button></div>`;
+  const pot = `<div class="it"><div class="e">🧪</div><div class="n">Health potion<small>heals 35% health. You have: ${P.pot}</small></div><button ${P.gold < POTION.price ? 'disabled' : ''} onclick="window.__buy('potion')">${POTION.price} 🪙</button></div>`;
   const sell = Object.keys(P.inv).filter(id => P.inv[id] > 0).map(id => { const it = ITEMS[id], pr = it.t === 'm' ? it.price : Math.floor(it.price/2);
     return `<div class="it"><div class="e">${it.e}</div><div class="n">${it.n} ×${P.inv[id]}</div><button class="blue" onclick="window.__sell('${id}')">+${pr} 🪙</button></div>`; }).join('') || '<p>Nothing to sell. Equipped items can’t be sold.</p>';
   const stones = P.inv.ustone || 0;
@@ -856,13 +867,13 @@ function update(dt){
   // портал
   if (!P.dead && P.tpCd <= 0){ const tx = Math.floor(P.x), ty = Math.floor(P.y), w = P.world || 1;
     if (tx === PORTAL.x && ty === PORTAL.y){
-      if (w === 1 && P.q < CH1){ P.tpCd = 150; toast('🌀 The portal opens after you defeat the Slime King'); }
-      else enterWorld(w === 2 ? 1 : w - 1); }
+      if (w === 1 && !gateOpen(1)){ P.tpCd = 150; toast('🌀 The portal opens after you defeat the Slime King'); }
+      else enterWorld(w === 1 ? 2 : w - 1); }
     else if (w === 2 && tx === PORTAL2.x && ty === PORTAL2.y){
-      if (P.q < CH2){ P.tpCd = 150; toast('🌌 The star portal opens after you defeat the Dark Lord'); }
+      if (!gateOpen(2)){ P.tpCd = 150; toast('🌌 The star portal opens after you defeat the Dark Lord'); }
       else enterWorld(3); }
     else if (w === 3 && tx === PORTAL2.x && ty === PORTAL2.y){
-      if (P.q < CH3){ P.tpCd = 150; toast('🍭 The sweet portal opens after you defeat the Star Devourer'); }
+      if (!gateOpen(3)){ P.tpCd = 150; toast('🍭 The sweet portal opens after you defeat the Star Devourer'); }
       else enterWorld(4); } }
   for (let i=0;i<5;i++) if (P.sk[i] > 0) P.sk[i] -= dt;
   if (freezeT > 0) freezeT -= dt;
@@ -880,7 +891,7 @@ function update(dt){
     if ((Math.abs(m.x - P.x) > 14 || Math.abs(m.y - P.y) > 14) && !m.aggro) continue;
     m.t += dt; if (m.cd > 0) m.cd -= dt; if (m.hurt > 0) m.hurt -= dt;
     const M = MON[m.type], dP = Math.hypot(P.x-m.x, P.y-m.y), home = Math.hypot(m.x-m.hx, m.y-m.hy);
-    const aggroR = M.aggro || (m.type === 'slime' || m.type === 'pslime' ? 2.5 : 4);
+    const aggroR = (M.aggro || (m.type === 'slime' || m.type === 'pslime' ? 2.5 : 4)) * DIFF.aggro;
     if (!P.dead && dP < aggroR && zoneOf(P.x, P.y) !== 0) m.aggro = 'p';
     if (m.aggro === 'p' && (P.dead || home > 10 || zoneOf(P.x, P.y) === 0)){ m.aggro = null; m.hp = Math.min(m.maxHp, m.hp + m.maxHp*.5); }
     let tx = null, ty = null;
@@ -889,12 +900,12 @@ function update(dt){
     if (tx !== null){
       const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, reach = .75 + (msize(m)-.8)*.45;
       const keep = M.ranged && m.aggro === 'p' && d < 3 && d > 1.5;   // стрелки держат дистанцию
-      if (d > reach && !keep) moveEnt(m, dx/d*M.sp*dt, dy/d*M.sp*dt, msize(m) > 1.5 ? .6 : .3);
-      if (M.ranged && m.aggro === 'p'){ m.rcd = (m.rcd === undefined ? Math.random()*M.ranged.cd : m.rcd) - dt;
+      if (d > reach && !keep) moveEnt(m, dx/d*M.sp*DIFF.sp*dt, dy/d*M.sp*DIFF.sp*dt, msize(m) > 1.5 ? .6 : .3);
+      if (M.ranged && m.aggro === 'p'){ m.rcd = (m.rcd === undefined ? Math.random()*M.ranged.cd : m.rcd) - dt*DIFF.rate;
         if (m.rcd <= 0 && d < 6.5){ m.rcd = M.ranged.cd;
           if (M.ranged.haz){ haz.push({ x: tx + rnd(-.6,.6), y: ty + rnd(-.6,.6), t: 55, r: 1.1, dmg: m.atk*.9, col:'255,150,210' }); m.throwT = 20; }
           else shoot(m, Math.atan2(dy, dx), M.ranged.sp, m.atk*.8, M.ranged.col); } }
-      if (d <= reach && m.cd <= 0){ m.cd = m.type === 'wolf' || m.type === 'bat' || m.type === 'swolf' ? 45 : 60;
+      if (d <= reach && m.cd <= 0){ m.cd = (m.type === 'wolf' || m.type === 'bat' || m.type === 'swolf' ? 45 : 60) / DIFF.rate;
         if (m.aggro === 'p') hurtPlayer(m.atk, m); else { m.aggro.hp -= 10; } }
       if (M.boss && m.aggro === 'p') bossAI(m, M, dt, dx, dy);
     } else {
@@ -1302,9 +1313,9 @@ function draw(){
   for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++){ const c = map[y][x]; ctx.drawImage(tileSprite(c === 5 ? (P.world === 4 ? 34 : P.world === 3 ? 26 : P.world === 2 ? 18 : 0) : c, hash(x,y) % 4), ox + x*T, oy + y*T, T+1, T+1); }
   for (const h of houses) drawHouse(h, ox, oy);
   { const w = P.world || 1;
-    if (w === 1) drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, P.q >= CH1, '🌀 New Lands');
-    if (w === 2){ drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, true, '🌀 To the village'); drawPortal(ox + PORTAL2.x*T, oy + PORTAL2.y*T, P.q >= CH2, '🌌 Sky Realm', true); }
-    if (w === 3){ drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, true, '🌀 To the New Lands', true); drawPortal(ox + PORTAL2.x*T, oy + PORTAL2.y*T, P.q >= CH3, '🍭 Sweet Kingdom', true); }
+    if (w === 1) drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, gateOpen(1), '🌀 New Lands');
+    if (w === 2){ drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, true, '🌀 To the village'); drawPortal(ox + PORTAL2.x*T, oy + PORTAL2.y*T, gateOpen(2), '🌌 Sky Realm', true); }
+    if (w === 3){ drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, true, '🌀 To the New Lands', true); drawPortal(ox + PORTAL2.x*T, oy + PORTAL2.y*T, gateOpen(3), '🍭 Sweet Kingdom', true); }
     if (w === 4){ drawPortal(ox + PORTAL.x*T, oy + PORTAL.y*T, true, '🌀 To the Sky Realm', true); drawArena(ox, oy); } }
   // добыча
   for (const d of drops){ const x = ox + d.x*T, y = oy + d.y*T - Math.abs(Math.sin(d.t*.1))*4; if (x < -30 || x > W+30 || y < -30 || y > H+30) continue;
@@ -1386,7 +1397,7 @@ addEventListener('keyup', e => { if (km[e.code]){ kd[km[e.code]] = 0; keyInput()
 
 // ---------- старт ----------
 function begin(s){
-  P = s; if (!P.world) P.world = 1; if (P.rage === undefined) P.rage = 0; genWorld(P.world); makeBots(); spawnPlayer(); P.hp = Math.min(P.hp || 30, stats().maxHp); if (P.hp <= 0) P.hp = stats().maxHp;
+  P = s; if (!P.world || P.world < 1 || P.world > 4) P.world = 1; if (P.rage === undefined) P.rage = 0; genWorld(P.world); makeBots(); spawnPlayer(); P.hp = Math.min(P.hp || 30, stats().maxHp); if (P.hp <= 0) P.hp = stats().maxHp;
   cam.x = P.x*T; cam.y = P.y*T; lastZone = -1;
   $('start').classList.add('hide'); ['hud','quest','chat','ctrl'].forEach(id => $(id).classList.remove('hide'));
   paused = false; updHud(); $('online').textContent = '🟢 ' + (bots.length + 1);
