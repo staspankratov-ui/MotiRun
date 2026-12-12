@@ -75,6 +75,7 @@
       <div>💎 Diamond</div><div>🪙 Gold → shop</div>
       <div>💣 Bomb — run!</div><div>🕷 Spider trap</div>
       <div>☠️ Poison gas</div><div>🦇 Bats</div>
+      <div>🦺 Vest: −50% dmg, 3/5/8 hits</div><div>😷 Gas mask: blocks gas</div>
     </div>
     <p>Joystick on the left, pickaxe on the right. You can hit bats and spiders too. Every level ends with a bonus round!</p>
     <div class="boostBox"></div>
@@ -147,8 +148,8 @@ const isTouch = matchMedia('(pointer:coarse)').matches;
 let dprCap = 2, perfAcc = 0, perfN = 0;
 function perfTick(ms){ if (ms > 100 || ms <= 0) return; perfAcc += ms; perfN++;
   if (perfN >= 120){ const avg = perfAcc/perfN; perfAcc = perfN = 0;
-    if (avg > 20 && dprCap > 1){ dprCap = dprCap > 1.5 ? 1.5 : 1; resize(); } } }
-function resize(){ DPR = Math.min(devicePixelRatio||1, dprCap); spr = {}; darkS = null; W = innerWidth; H = innerHeight;
+    if (avg > 20 && dprCap > 1){ dprCap = 1; resize(); } } }
+function resize(){ DPR = Math.max(1, Math.floor(Math.min(devicePixelRatio||1, dprCap))); spr = {}; darkS = null; W = innerWidth; H = innerHeight;
   cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
   T = Math.floor(Math.min(W, H) / 8.5); }
 addEventListener('resize', resize); resize();
@@ -207,7 +208,7 @@ function genLevel(n){
   }
   const trapP = Math.min(.55, .34 + n*.04);  // ловушек больше
   for (const [x,y] of ores){ const r = Math.random(); ore[x+','+y] =
-    r < .3 ? 'dia' : r < .3+trapP*.4 ? 'bomb' : r < .3+trapP*.75 ? 'spider' : r < .3+trapP ? 'gas' : r < .3+trapP+.1 ? 'gold' : 'empty'; }
+    r < .3 ? 'dia' : r < .3+trapP*.4 ? 'bomb' : r < .3+trapP*.75 ? 'spider' : r < .3+trapP ? 'gas' : r < .3+trapP+.1 ? 'gold' : r < .3+trapP+.19 ? 'gear' : 'empty'; }
   // гарантируем, что алмазов хватает
   let dias = Object.values(ore).filter(v=>v==='dia').length;
   for (const k of Object.keys(ore).sort(()=>Math.random()-.5)){ if (dias >= quota + 2) break; if (ore[k]==='empty'||ore[k]==='gold'){ ore[k]='dia'; dias++; } }
@@ -232,8 +233,25 @@ const solidAt = (x,y) => solidT(tileAt(Math.floor(x), Math.floor(y)));
 let state = 'menu', p, cam = {x:0,y:0}, lvl = 1, gold = 0, diaTotal = 0, t = 0, shake = 0;
 let up = { pick:0, lamp:0, maxHp:3 };
 const input = { x:0, y:0, pick:false };
+// бонусы в блоках: бронежилеты (−50% урона, держат 3/5/8 ударов) и противогаз
+const GEAR = {
+  vest1:{ e:'🦺', n:'Light vest',    hits:3, col:'#9aa4b8', w:40 },
+  vest2:{ e:'🦺', n:'Combat vest',   hits:5, col:'#3cb4e8', w:24 },
+  vest3:{ e:'🦺', n:'Heavy vest',    hits:8, col:'#ffc93c', w:11 },
+  mask: { e:'😷', n:'Gas mask',      w:25 },
+};
+let vest = null, mask = false;   // vest = { k, left }
+function rollGear(){ const ks = Object.keys(GEAR), tot = ks.reduce((a,k)=>a+GEAR[k].w,0); let r = Math.random()*tot; for (const k of ks){ r -= GEAR[k].w; if (r <= 0) return k; } return 'vest1'; }
+function giveGear(k, x, y){
+  const G = GEAR[k];
+  if (k === 'mask'){ mask = true; toast('😷 Gas mask! Poison gas can’t hurt you in this mine', 1800); }
+  else if (!vest || G.hits > vest.left){ vest = { k, left: G.hits }; toast(`🦺 ${G.n}! −50% damage for ${G.hits} hits`, 1800); }
+  else { vest.left = Math.min(8, vest.left + 2); toast(`🦺 Vest repaired: +2 hits (${vest.left})`, 1500); }
+  float(x, y, `+${G.e} ${G.n}`, '#7fe8ff'); sfx.dia(); haptic('win'); chips(x, y, k === 'mask' ? '#7ed957' : G.col, 18, .12); updHud();
+}
 function newPlayer(x, y){ return { x, y, r:.3, fx:1, fy:0, hp: up.maxHp, inv:0, swing:0, cd:0, slow:0, moving:false }; }
 function startLevel(keepHp){
+  if (mask && keepHp) toast('😷 Your gas mask wore out', 1400); mask = false;
   const hpOld = p ? p.hp : up.maxHp;
   const [sx, sy] = genLevel(lvl); p = newPlayer(sx, sy); if (keepHp) p.hp = Math.min(up.maxHp, hpOld);
   cam.x = p.x*T; cam.y = p.y*T; state = 'play'; updHud();
@@ -243,11 +261,12 @@ function startLevel(keepHp){
 }
 function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
 let runCoins = 0;
-function newGame(){ runCoins = 0; lvl = 1; gold = 0; diaTotal = 0; up = { pick:0, lamp:0, maxHp:3 }; p = null;
+function newGame(){ runCoins = 0; lvl = 1; gold = 0; diaTotal = 0; up = { pick:0, lamp:0, maxHp:3 }; p = null; vest = null; mask = false;
   const used = takeBoosts();
   if (used.mine_pick) up.pick = 1; if (used.mine_lamp) up.lamp = 1; if (used.mine_heart) up.maxHp = 4; if (used.mine_gold) gold = 30;
   startLevel(false); renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt, 2000), 1700); }
-function updHud(){ $('hHp').textContent = '❤'.repeat(Math.max(0,p.hp)) + '🖤'.repeat(Math.max(0, up.maxHp - p.hp));
+function updHud(){ const full = Math.floor(Math.max(0, p.hp) + 1e-6), half = p.hp - full >= .5 ? 1 : 0;
+  $('hHp').textContent = '❤'.repeat(full) + (half ? '💔' : '') + '🖤'.repeat(Math.max(0, up.maxHp - full - half)) + (vest ? ` 🦺${vest.left}` : '') + (mask ? ' 😷' : '');
   $('hDia').textContent = `💎 ${lvlDia}/${quota}`; $('hDia').classList.toggle('done', lvlDia >= quota); $('hGold').textContent = gold; $('hLvl').textContent = lvl; }
 let toastT; function toast(s, ms=1500){ const e=$('toast'); e.textContent=s; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>e.style.opacity=0, ms); }
 function float(x, y, txt, col='#fff'){ texts.push({ x, y, txt, col, l: 60 }); }
@@ -255,10 +274,13 @@ function chips(x, y, col, n=8, sp=.08){ for (let i=0;i<n;i++){ const a=Math.rand
 
 function hurt(dmg=1, fromX, fromY){
   if (p.inv > 0 || state !== 'play') return;
-  p.hp -= dmg; p.inv = 45; shake = 10; sfx.hurt(); haptic('hit'); updHud();
+  if (vest){ dmg *= .5; vest.left--; float(p.x, p.y - .9, '🦺 −50%', '#bfefff'); beep(700,.08,'triangle',.07,.6);
+    if (vest.left <= 0){ vest = null; toast('🦺 Vest broke!', 1200); } }
+  p.hp = Math.round((p.hp - dmg)*2)/2; p.inv = 45; shake = 10; sfx.hurt(); haptic('hit'); updHud();
   if (fromX !== undefined){ const dx = p.x-fromX, dy = p.y-fromY, d = Math.hypot(dx,dy)||1; tryMove(dx/d*.4, 0); tryMove(0, dy/d*.4); }
   if (p.hp <= 0) gameOver();
 }
+
 function gameOver(){
   $('oEarn').textContent = `🪙 Coins earned: ${runCoins}` + (lvl > 1 ? ` · bonus level ${lvl} reset — build it up again from 1!` : ' · the reward grows with every mine!');
   state = 'over'; ['joyZone','joy','pick'].forEach(id => $(id).classList.add('hide'));
@@ -365,7 +387,8 @@ function breakTile(x, y, c){
   grid[y][x] = 0; sfx.crack(); haptic('coin'); shake = 4;
   chips(x+.5, y+.5, '#8b8d99', 14, .12);
   const cx = x+.5, cy = y+.5;
-  if (c === 1 && Math.random() < .06){ gold += 1; float(cx, cy, '+1 🪙', '#ffd34a'); sfx.gold(); }
+  if (c === 1 && Math.random() < .025){ giveGear(rollGear(), cx, cy); }
+  else if (c === 1 && Math.random() < .06){ gold += 1; float(cx, cy, '+1 🪙', '#ffd34a'); sfx.gold(); }
   if (c === 4){ const g = 2 + Math.floor(Math.random()*3); gold += g; float(cx, cy, `+${g} 🪙`, '#ffd34a'); sfx.gold(); chips(cx, cy, '#ffd34a', 12); }
   if (c === 3){
     const k = ore[x+','+y];
@@ -374,7 +397,8 @@ function breakTile(x, y, c){
     else if (k === 'gold'){ const g = 4 + Math.floor(Math.random()*4); gold += g; float(cx, cy, `+${g} 🪙`, '#ffd34a'); sfx.gold(); }
     else if (k === 'bomb'){ bombs.push({ x: cx, y: cy, fuse: 75 }); sfx.trap(); haptic('hit'); toast('💣 Bomb! Run!', 1200); }
     else if (k === 'spider'){ spawnEnemy('spider', cx, cy); sfx.trap(); haptic('hit'); toast('🕷 Spider!', 1000); }
-    else if (k === 'gas'){ gases.push({ x: cx, y: cy, l: 360 }); sfx.trap(); haptic('hit'); toast('☠️ Poison gas!', 1000); }
+    else if (k === 'gas'){ gases.push({ x: cx, y: cy, l: 360 }); sfx.trap(); haptic('hit'); toast(mask ? '😷 Poison gas — your mask protects you!' : '☠️ Poison gas!', 1200); }
+    else if (k === 'gear'){ giveGear(rollGear(), cx, cy); }
     else { float(cx, cy, 'empty…', '#ccc'); sfx.empty(); }
   }
   updHud();
@@ -412,7 +436,7 @@ function update(dt){
   for (const b of bombs){ b.fuse -= dt; if (b.fuse <= 0 && !b.done){ b.done = true; explode(b); } }
   bombs = bombs.filter(b => !b.done);
   // газ
-  for (const g of gases){ g.l -= dt; if (Math.hypot(p.x-g.x, p.y-g.y) < 1.8){ p.slow = 40; g.tick = (g.tick||0) + dt; if (g.tick > 60){ g.tick = 0; hurt(1); } } }
+  for (const g of gases){ g.l -= dt; if (!mask && Math.hypot(p.x-g.x, p.y-g.y) < 1.8){ p.slow = 40; g.tick = (g.tick||0) + dt; if (g.tick > 60){ g.tick = 0; hurt(1); } } }
   gases = gases.filter(g => g.l > 0);
 
   // враги
@@ -544,6 +568,12 @@ function drawMochi(sx, sy){
   if (behind) drawPickaxe(sx, sy);
   ctx.save(); ctx.translate(sx, sy - bob); ctx.scale(p.fx < -.1 ? -1 : 1, 1);
   if (mochi.complete) ctx.drawImage(mochi, -s/2, -s*.62, s, s);
+  if (vest){ ctx.fillStyle = GEAR[vest.k].col; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(2, T*.035);
+    ctx.beginPath(); ctx.roundRect(-s*.34, s*.06, s*.68, s*.28, s*.08); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(-s*.26, s*.12, s*.52, s*.05); ctx.fillRect(-s*.26, s*.22, s*.52, s*.05); }
+  if (mask){ ctx.fillStyle = '#5a6a5a'; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(2, T*.03);
+    ctx.beginPath(); ctx.ellipse(0, -s*.02, s*.17, s*.11, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7ed957'; ctx.beginPath(); ctx.arc(0, s*.04, s*.06, 0, 7); ctx.fill(); ctx.stroke(); }
   // шахтёрская каска с фонариком
   ctx.fillStyle = '#ffc93c'; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(2, T*.04);
   ctx.beginPath(); ctx.ellipse(0, -s*.38, s*.36, s*.18, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
@@ -556,7 +586,7 @@ function draw(){
   ctx.fillStyle = '#120d16'; ctx.fillRect(0, 0, W, H);
   if (!grid || !p) return;
   ctx.save();
-  if (shake > 0){ ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake); shake *= .86; if (shake < .5) shake = 0; }
+  if (shake > 0){ ctx.translate(Math.round((Math.random()-.5)*shake), Math.round((Math.random()-.5)*shake)); shake *= .86; if (shake < .5) shake = 0; }
   const ox = Math.round(W/2 - cam.x), oy = Math.round(H*.42 - cam.y);
   const x0 = Math.max(0, Math.floor(-ox/T)), x1 = Math.min(MW, Math.ceil((W-ox)/T)), y0 = Math.max(0, Math.floor(-oy/T)), y1 = Math.min(MH, Math.ceil((H-oy)/T));
   for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) drawTile(grid[y][x], x, y, ox + x*T, oy + y*T);
