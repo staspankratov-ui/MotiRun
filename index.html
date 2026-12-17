@@ -6,7 +6,7 @@
 <title>Moti Game</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=210">
+<link rel="stylesheet" href="g3-ui.css?v=211">
 <style>html,body{height:auto;min-height:100%;overflow:visible;overflow-x:hidden}body{background:none}body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(10,6,20,0) 30%,rgba(10,6,20,.55) 62%,rgba(10,6,20,.92)),#0a0614 url(g3-a-menu.webp) 50% 0/cover no-repeat}
 .wrap{width:min(470px,100%);margin:0 auto;padding:calc(min(60vh,116vw)) 14px max(26px,env(safe-area-inset-bottom))}.logo{display:none}h1{font-size:clamp(36px,11vw,48px);text-align:center;text-shadow:0 3px 30px #0a0614,0 1px 6px #0a0614}.sub{text-align:center;color:#f0e6f2;margin:7px auto 16px;max-width:34ch;text-shadow:0 1px 12px #0a0614;text-wrap:balance}
 .game{position:relative;display:flex;align-items:flex-end;min-height:262px;margin-top:12px;border-radius:28px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid rgba(255,180,110,.38);background:#160c24;box-shadow:0 16px 40px rgba(0,0,0,.45);transition:transform .14s;isolation:isolate}.game:active{transform:scale(.985)}
@@ -23,32 +23,32 @@
   <div class="sub">Pick a game 👇 Clear levels to earn coins — rewards grow every level!</div>
   <button class="lead0" id="leadAll">🏆 Leaderboard</button>
 
-  <a class="game" href="mochi-fly.html" style="--c:url(g3-a-cfly.webp);--y:30%">
+  <a class="game" href="mochi-fly.html?v=211" style="--c:url(g3-a-cfly.webp);--y:30%">
     <div class="ico" style="background:#ffe2b0">🪽</div>
     <div><div class="t">Moti Game: Fly</div><div class="d">Tap to fly between the chopsticks. Every 10 points pays a bigger coin reward.</div><div class="best">🏆 Best: <span id="b1">0</span></div></div>
   </a>
-  <a class="game" href="mochi-run.html" style="--c:url(g3-a-crun.webp);--y:34%">
+  <a class="game" href="mochi-run.html?v=211" style="--c:url(g3-a-crun.webp);--y:34%">
     <div class="ico" style="background:#c9ecff">🍄</div>
     <div><div class="t">Moti Game: Run</div><div class="d">Platformer: jump, smash blocks, grab power-ups and reach the flag. Rewards grow each level.</div><div class="best">🏆 Best: <span id="b2">0</span></div></div>
   </a>
-  <a class="game" href="mochi-mine.html" style="--c:url(g3-a-cmine.webp);--y:62%">
+  <a class="game" href="mochi-mine.html?v=211" style="--c:url(g3-a-cmine.webp);--y:62%">
     <div class="ico" style="background:#d9ccff">⛏</div>
     <div><div class="t">Moti Game: Miner</div><div class="d">Dig ore, find diamonds and watch out for traps. Deeper mines pay more.</div><div class="best">🏆 Best: <span id="b3">0</span> 💎</div></div>
   </a>
-  <a class="game" href="mochi-rpg.html" style="--c:url(g3-a-conline.webp);--y:78%">
+  <a class="game" href="mochi-rpg.html?v=211" style="--c:url(g3-a-conline.webp);--y:78%">
     <div class="ico" style="background:#c9f0b8">⚔️</div>
     <div><div class="t">Moti Game: Online</div><div class="d">RPG: 4 worlds, 10 bosses, 39 quests, arena, endless gear upgrades and 3 superpowers ⚡🌠⏳</div><div class="best">⭐ Level: <span id="b5">—</span></div></div>
   </a>
-  <a class="game" href="mochi-casino.html" style="--c:url(g3-a-ccasino.webp);--y:46%">
+  <a class="game" href="mochi-casino.html?v=211" style="--c:url(g3-a-ccasino.webp);--y:46%">
     <div class="ico" style="background:#ffd0e0">🎁</div>
     <div><div class="t">Moti Game: Bonus Casino</div><div class="d">Spend the coins you earn: win more in Slots, Plinko and the Wheel, then buy boosts for every game — shields, lives, stars, pickaxes, potions and swords.</div><div class="best">🪙 Coins: <span id="b4">1000</span></div></div>
   </a>
 </div>
-<script src="g3-emo.js?v=210"></script>
-<script src="g3-play.js?v=210"></script>
-<script src="g3-kit.js?v=210"></script>
+<script src="g3-emo.js?v=211"></script>
+<script src="g3-play.js?v=211"></script>
+<script src="g3-kit.js?v=211"></script>
 <script>
-if (location.hash === '#final') location.href = 'mochi-rpg.html#final';
+if (location.hash === '#final') location.href = 'mochi-rpg.html?v=211#final';
 const tg = window.Telegram && Telegram.WebApp;
 if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#0a0614'); tg.BackButton.hide(); }catch(e){} }
 try{ b1.textContent = Moti.top('fly'); b2.textContent = Moti.top('run'); b3.textContent = Moti.top('mine'); b4.textContent = localStorage.getItem('mochi_casino_bal')||1000; b5.textContent = localStorage.getItem('mochi_rpg_lvl')||'new'; }catch(e){}

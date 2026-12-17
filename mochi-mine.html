@@ -10,7 +10,7 @@
 <title>Moti Game: Miner</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=210">
+<link rel="stylesheet" href="g3-ui.css?v=211">
 <style>#start.ui::before{background-image:url(g3-a-cmine.webp)}.rocks{display:flex;gap:14px;justify-content:center;margin-top:14px}.rock{width:130px;height:130px;border-radius:30px;background:url(g3-i-r_brock.webp) center/100% 100%;position:relative;display:grid;place-items:center;cursor:pointer;transition:transform .12s}.rock .ic img.em{width:96px;height:96px;margin:0}.rock:active{transform:scale(.96)}.rock .sp{position:absolute;font-size:17px;animation:tw 1.2s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}.rock.hit{animation:shk .12s linear 4}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}.rock.good{box-shadow:0 0 34px 8px rgba(255,200,80,.6),inset 0 0 60px rgba(255,200,80,.75)}.rock.bad{box-shadow:0 0 30px 6px rgba(255,70,80,.5),inset 0 0 60px rgba(255,60,70,.7)}.rock.dim{opacity:.55;transform:scale(.9)}.rock .lbl{position:absolute;bottom:-40px;left:-8px;right:-8px;font-size:12.5px;line-height:1.2;color:#cfc3da}#bResult{min-height:40px;margin-top:46px;font:700 16px/1.25 Unbounded,sans-serif}
 .shop{display:flex;flex-direction:column;gap:8px;margin-top:10px}.shop button{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin:0!important;min-height:50px!important;padding:0 14px;background:rgba(255,154,60,.16)!important;border:1px solid rgba(255,170,96,.5)!important;color:#fff6ea!important;font:500 15px Onest,sans-serif!important;text-align:left!important}.shop button span:last-child{font-weight:700;white-space:nowrap}.shop button:disabled{opacity:.5}
 #shopUi.ui,#bonusUi.ui{background:linear-gradient(rgba(8,5,16,.35),rgba(8,5,16,.78)),#0a0614 url(g3-a-bmine.webp) 50% 30%/cover!important}#hDia.done{filter:drop-shadow(0 0 9px #4dffa0);color:#9dffc6}#hHp{letter-spacing:-.02em}#hud>div{padding:0 9px}#hHp img.em{width:20px;height:20px;margin:0}</style>
@@ -90,13 +90,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=210"></script>
-<script src="g3-play.js?v=210"></script>
-<script src="g3-three.min.js?v=210"></script>
-<script src="g3-gltf.js?v=210"></script>
-<script src="g3-packs.js?v=210"></script>
-<script src="g3-kit.js?v=210"></script>
-<script src="g3-mine3d.js?v=210"></script>
+<script src="g3-emo.js?v=211"></script>
+<script src="g3-play.js?v=211"></script>
+<script src="g3-three.min.js?v=211"></script>
+<script src="g3-gltf.js?v=211"></script>
+<script src="g3-perf.js?v=211"></script>
+<script src="g3-packs.js?v=211"></script>
+<script src="g3-kit.js?v=211"></script>
+<script src="g3-mine3d.js?v=211"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html?v=20261210';
@@ -116,15 +117,15 @@ let spr = {}, darkS = null, darkR = 0;
 let W, H, DPR, T;
 const isTouch = matchMedia('(pointer:coarse)').matches;
 // ---------- производительность: если кадров мало — снижаем чёткость ----------
-let dprCap = 2, perfAcc = 0, perfN = 0;
-function perfTick(ms){ if (ms > 100 || ms <= 0) return; perfAcc += ms; perfN++;
-  if (perfN >= 120){ const avg = perfAcc/perfN; perfAcc = perfN = 0;
-    if (avg > 20 && dprCap > 1){ dprCap = dprCap > 1.5 ? 1.5 : 1; resize(); } else if (avg > 22 && G3) G3.low(); } }
+let dprCap = 1.5;
+/* частота кадров: качество подбирает g3-perf.js */
+function perfTick(ms){ MQ.tick(ms); }
 function resize(){ DPR = Math.max(1, Math.floor(Math.min(devicePixelRatio||1, dprCap))); spr = {}; darkS = null; W = innerWidth; H = innerHeight;
   T = Math.floor(Math.min(W, H) / 8.5);
   if (G3){ G3.resize(W, H, Math.min(devicePixelRatio||1, dprCap)); return; }
   cv2.width = W*DPR; cv2.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 addEventListener('resize', resize); resize();
+MQ.start('mine', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 
 // сложность: Normal = прежние правила
 const DL = { easy: { hp:4, en:.65, es:.85, tp:.7, q:.8, gr:.018 }, normal: { hp:3, en:1, es:1, tp:1, q:1, gr:.025 }, hard: { hp:3, en:1.35, es:1.12, tp:1.15, q:1.2, gr:.042 } };

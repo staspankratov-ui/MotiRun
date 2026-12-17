@@ -6,7 +6,7 @@
 <title>Moti Game: Run</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=210">
+<link rel="stylesheet" href="g3-ui.css?v=211">
 <style>#start.ui::before{background-image:url(g3-a-crun.webp)}.blocks{display:flex;gap:16px;justify-content:center;margin-top:14px}.qb{width:118px;height:118px;border-radius:26px;background:url(g3-i-r_bq.webp) center/100% 100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));position:relative;display:grid;place-items:center;cursor:pointer;font:800 60px Unbounded,sans-serif;color:#fff;text-shadow:0 3px 0 #8a3a00}.qb .ic img.em{width:84px;height:84px;margin:0;vertical-align:middle}.qb:active{transform:scale(.96)}.qb.good{background-image:url(g3-i-r_bused.webp);box-shadow:0 0 34px 8px rgba(255,200,80,.6)}.qb.bad{background-image:url(g3-i-r_bused.webp);box-shadow:0 0 30px 6px rgba(255,70,80,.5),inset 0 0 50px rgba(255,60,70,.6)}.qb:not(.good):not(.bad){color:transparent;text-shadow:none}.qb.dim{opacity:.55;transform:scale(.9)}.qb .lbl{position:absolute;bottom:-42px;left:-10px;right:-10px;font:400 12.5px/1.2 Onest,sans-serif;color:#cfc3da;text-shadow:none}@keyframes bmp{0%,100%{transform:none}40%{transform:translateY(-16px)}}.qb.hit{animation:bmp .25s}#bResult{min-height:40px;margin-top:48px;font:700 16px/1.25 Unbounded,sans-serif}
 #fx{position:fixed;z-index:3;top:calc(64px + env(safe-area-inset-top));left:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}#fx>*{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px 5px 7px;border-radius:15px;background:rgba(14,9,24,.72);border:1px solid var(--ln);font:700 14px Unbounded,sans-serif}#fx i{position:absolute;left:0;bottom:0;height:3px;background:var(--or2)}#fx .badfx,#fx .bad{border-color:rgba(255,90,110,.7)}</style>
 </head>
@@ -74,13 +74,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=210"></script>
-<script src="g3-play.js?v=210"></script>
-<script src="g3-three.min.js?v=210"></script>
-<script src="g3-gltf.js?v=210"></script>
-<script src="g3-packs.js?v=210"></script>
-<script src="g3-kit.js?v=210"></script>
-<script src="g3-run3d.js?v=210"></script>
+<script src="g3-emo.js?v=211"></script>
+<script src="g3-play.js?v=211"></script>
+<script src="g3-three.min.js?v=211"></script>
+<script src="g3-gltf.js?v=211"></script>
+<script src="g3-perf.js?v=211"></script>
+<script src="g3-packs.js?v=211"></script>
+<script src="g3-kit.js?v=211"></script>
+<script src="g3-run3d.js?v=211"></script>
 <script>
 (() => {
 const tg = window.Telegram && Telegram.WebApp;
@@ -100,16 +101,16 @@ let bgKey = '', bgGrad = null;
 const ROWS = 12;
 let W, H, DPR, T, OY, isTouch = matchMedia('(pointer:coarse)').matches;
 // ---------- производительность: если кадров мало — снижаем чёткость ----------
-let dprCap = 2, perfAcc = 0, perfN = 0;
-function perfTick(ms){ if (ms > 100 || ms <= 0) return; perfAcc += ms; perfN++;
-  if (perfN >= 120){ const avg = perfAcc/perfN; perfAcc = perfN = 0;
-    if (avg > 20 && dprCap > 1){ dprCap = dprCap > 1.5 ? 1.5 : 1; resize(); } else if (avg > 22 && G3) G3.low(); } }
+let dprCap = 1.5;
+/* частота кадров: качество подбирает g3-perf.js */
+function perfTick(ms){ MQ.tick(ms); }
 function resize(){ DPR = Math.min(devicePixelRatio||1, dprCap); bgKey = ''; W = innerWidth; H = innerHeight;
   if (G3) G3.resize(W, H, DPR); else { cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
   const padH = isTouch ? Math.min(240, H*.3) : 20;
   T = Math.floor(Math.min((H - padH) / ROWS, W / 10, 64));
   OY = H - padH - ROWS*T; }
 addEventListener('resize', resize); resize();
+MQ.start('run', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 
 // сложность: Normal = прежние правила
 const DL = { easy: { lives:4, es:.8, en:.65, tn:-1, q:.36 }, normal: { lives:3, es:1, en:1, tn:0, q:.42 }, hard: { lives:2, es:1.25, en:1.4, tn:1, q:.56 } };

@@ -6,7 +6,7 @@
 <title>Moti Game: Fly</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=210">
+<link rel="stylesheet" href="g3-ui.css?v=211">
 <style>#start.ui::before{background-image:url(g3-a-cfly.webp)}#hud{display:block;left:0;right:0;text-align:center;font:800 62px/1 Unbounded,sans-serif;letter-spacing:-.06em;transition:transform .1s;text-shadow:0 3px 24px rgba(10,6,20,.8),0 1px 3px rgba(10,6,20,.8)}#combo{position:fixed;top:calc(84px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:700 17px Unbounded,sans-serif;color:#ffb066;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3;text-shadow:0 1px 10px #0a0614}
 #fx{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:none;z-index:3}.fx{position:relative;overflow:hidden;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 11px 5px 8px;border-radius:16px;background:rgba(14,9,24,.74);border:1px solid rgba(120,208,255,.5);font:700 15px Unbounded,sans-serif}.fx img.em{width:28px;height:28px;margin:0}.fx i{position:absolute;left:0;bottom:0;height:3px;background:#78d0ff}.fx.bad{border-color:rgba(255,90,110,.7)}#toast.bad{color:#ff9aa8}
 #veil{position:fixed;inset:0;pointer-events:none;z-index:2;transition:box-shadow .5s}#veil.slow{box-shadow:inset 0 0 120px 20px rgba(70,160,255,.35)}#veil.hot{box-shadow:inset 0 0 120px 20px rgba(255,60,20,.38)}body:has(#over:not(.hide)) #combo{opacity:0!important}
@@ -57,13 +57,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=210"></script>
-<script src="g3-play.js?v=210"></script>
-<script src="g3-three.min.js?v=210"></script>
-<script src="g3-gltf.js?v=210"></script>
-<script src="g3-packs.js?v=210"></script>
-<script src="g3-kit.js?v=210"></script>
-<script src="g3-fly3d.js?v=210"></script>
+<script src="g3-emo.js?v=211"></script>
+<script src="g3-play.js?v=211"></script>
+<script src="g3-three.min.js?v=211"></script>
+<script src="g3-gltf.js?v=211"></script>
+<script src="g3-perf.js?v=211"></script>
+<script src="g3-packs.js?v=211"></script>
+<script src="g3-kit.js?v=211"></script>
+<script src="g3-fly3d.js?v=211"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html';
@@ -87,13 +88,13 @@ let gradCache = {}, bgKey = '', bgGrad = null, fxKey = '';
 function stickGrad(sw){ const k = Math.round(sw); let g = gradCache[k]; if (!g){ g = ctx.createLinearGradient(0,0,sw,0); g.addColorStop(0,'#c9824a'); g.addColorStop(.5,'#e8a868'); g.addColorStop(1,'#b06d38'); gradCache[k] = g; } return g; }
 let W, H, DPR;
 // ---------- производительность: если кадров мало — снижаем чёткость ----------
-let dprCap = 2, perfAcc = 0, perfN = 0;
-function perfTick(ms){ if (ms > 100 || ms <= 0) return; perfAcc += ms; perfN++;
-  if (perfN >= 90){ const avg = perfAcc/perfN; perfAcc = perfN = 0;
-    if (avg > 18.4 && dprCap > 1){ dprCap = dprCap > 1.5 ? 1.5 : 1; resize(); } else if (avg > 21 && G3) G3.low(); } }
+let dprCap = 1.5;
+/* частота кадров: качество подбирает g3-perf.js */
+function perfTick(ms){ MQ.tick(ms); }
 function resize(){ DPR = Math.min(devicePixelRatio||1, dprCap); sprC = {}; gradCache = {}; bgKey = ''; W = innerWidth; H = innerHeight;
   if (G3){ G3.resize(W, H, DPR); return; } cv2.width = W*DPR; cv2.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 addEventListener('resize', resize); resize();
+MQ.start('fly', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 if(!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 
 // сложность: Normal = прежние правила

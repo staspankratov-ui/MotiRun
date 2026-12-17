@@ -3,11 +3,11 @@
 window.Fly3D = function (canvas, onReady) {
 'use strict';
 var T = THREE, PI = Math.PI, R = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
-Kit.tone(R, .80); R.autoClear = true;
+R.debug.checkShaderErrors = Kit.dbg; Kit.tone(R, .80); R.autoClear = true;
 var S = new T.Scene(), root = new T.Group(), C = new T.PerspectiveCamera(50, 1, .3, 140), D = 9, W = 1, H = 1, k = 1, wide = false; S.add(root);
 S.environment = Kit.env(R); var uT = { value: 0 }, patch = Kit.patcher({ value: new T.Vector4(0, 0, 9999, 1) }, uT); S.fog = new T.Fog('#2a1740', 11, 52);
 var key = new T.DirectionalLight('#fff0de', 2.0), rim = new T.DirectionalLight('#ff7a22', 2.3), cool = new T.DirectionalLight('#8d7bff', .9); key.position.set(-3, 6, 8); rim.position.set(5, 1.5, -5); cool.position.set(-7, 0, 1); root.add(key, rim, cool);
-var L = new T.TextureLoader(), tex = function (f, srgb) { var t = L.load(f, function () { if (onReady) onReady(); }); if (srgb !== false) t.colorSpace = T.SRGBColorSpace; return t; };
+var L = new T.TextureLoader(), tex = function (f, srgb) { var t = L.load(f, function () { warm(); if (onReady) onReady(); }); if (srgb !== false) t.colorSpace = T.SRGBColorSpace; return t; };
 var OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 var NOISE = 'float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}';
 var c = function (x) { return new T.Color(x); }, lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -30,7 +30,7 @@ var BZ = -42, sky = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({
     + 'vec2 q2=vec2(w.x-px,w.y-g-7.)/(11./z);c+=vec3(1.,.6,.3)*fl*.55*exp(-dot(q2,q2));c+=(h1(gl_FragCoord.xy)-.5)*.006;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' })); sky.position.z = BZ; sky.renderOrder = -10; root.add(sky);
 
 /* ---------- вода с настоящим отражением ---------- */
-var RT = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 0 }), mirror = true;
+var RT = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 0 }), mirror = true, rtK = .4, mirE = 1, mirN = 0;
 var water = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ fog: false, uniforms: { M: { value: RT.texture }, res: { value: new T.Vector2(1, 1) }, t: { value: 0 }, sx: { value: 0 }, hor: { value: cur.hor }, deep: { value: cur.deep }, on: { value: 1 }, rp: { value: new T.Vector4(0, 0, 9, 0) } },
   vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
   fragmentShader: 'varying vec3 w;uniform sampler2D M;uniform vec2 res;uniform float t,sx,on;uniform vec3 hor,deep;uniform vec4 rp;' + NOISE + 'void main(){vec2 uv=gl_FragCoord.xy/res;float d=length(w-cameraPosition);vec2 p=vec2(w.x+sx,w.z);float a=ns(p*vec2(1.1,2.6)+vec2(t*.5,t*.35)),b=ns(p*vec2(2.7,6.2)-vec2(t*.6,t*.2));float n=(a+b*.6-.8);'
@@ -88,7 +88,7 @@ var TN = 30, tg = new T.BufferGeometry(), tp = new Float32Array(TN * 6), tu = ne
 var trail = new T.Mesh(tg, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: c('#ff8a1c') }, a: { value: 1 }, rb: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float a,rb,t;void main(){float v=abs(u.y-.5)*2.;float f=(1.-u.x);vec3 k=mix(c,.55+.55*cos(6.28*(u.y+vec3(0.,.33,.67))),rb);float s=smoothstep(1.,.1,v)*f*f;float w=smoothstep(.35,.0,abs(v-.35+.2*sin(u.x*9.-t*.2)))*f;gl_FragColor=vec4(k*(s*.8+w*.5*f),1.)*a;' + OUT + '}' })); trail.frustumCulled = false; root.add(trail); var hist = [];
 
 /* ---------- размер экрана ---------- */
-function resize(w, h, dpr) { W = w; H = h; k = H / 10; wide = W > H * 1.05; R.setPixelRatio(dpr); R.setSize(W, H, false); RT.setSize(Math.max(2, Math.round(W * dpr * .4)), Math.max(2, Math.round(H * dpr * .4))); water.material.uniforms.res.value.set(W * dpr, H * dpr); dust.material.uniforms.h.value = boom.material.uniforms.h.value = H * dpr * .9;
+function resize(w, h, dpr) { W = w; H = h; k = H / 10; wide = W > H * 1.05; R.setPixelRatio(dpr); R.setSize(W, H, false); RT.setSize(Math.max(2, Math.round(W * dpr * rtK)), Math.max(2, Math.round(H * dpr * rtK))); water.material.uniforms.res.value.set(W * dpr, H * dpr); dust.material.uniforms.h.value = boom.material.uniforms.h.value = H * dpr * .9;
   var as = W / H; sky.scale.set(57 * as * 1.35 + 14, 74, 1); sky.position.y = 22; water.scale.set(60 * as + 40, 66, 1); water.position.z = -28; }
 var X = function (x) { return (x - W / 2) / k; }, Y = function (y) { return (H / 2 - y) / k; };
 var cx = 0, cy = -1.9, hero = 1, hap = 0, lastB = 0, blinkT = 90, lt = 0, sx = 0, flash = 0, lastStage = 0, rip = { x: 0, r: 9, a: 0 }, lookX = 0, lookY = 0;
@@ -131,7 +131,12 @@ function frame(o) {
   if (play && gy - g < 1.6 && rip.a < .12) { rip.x = gx; rip.r = .1; rip.a = .9 * (1 - (gy - g) / 1.6); } rip.r += .035 * dt; rip.x -= sp; rip.a *= Math.pow(.972, dt); water.material.uniforms.rp.value.set(rip.x, 0, rip.r, rip.a);
   /* камера: лёгкий объём за счёт сдвига, плоскость игры остаётся на месте */
   var tx = hero * lookX * 1.6 + Math.sin(t * .008) * .35 + (play ? .35 : 0), ty = -1.9 + (1 - hero) * gy * .10 + hero * lookY * -.5; cx += (tx - cx) * .04 * dt; cy += (ty - cy) * .04 * dt; var sh = o.shake > 0 ? o.shake / k * .5 : 0; cam(cx, cy); root.position.x = (rnd() - .5) * sh; var ry = (rnd() - .5) * sh;
-  if (mirror) { water.visible = false; root.scale.y = -1; root.position.y = 2 * g; R.setRenderTarget(RT); R.render(S, C); R.setRenderTarget(null); water.visible = true; root.scale.y = 1; } root.position.y = ry; R.render(S, C);
+  if (mirror && (mirE === 1 || ++mirN % mirE === 0)) { water.visible = false; root.scale.y = -1; root.position.y = 2 * g; R.setRenderTarget(RT); R.render(S, C); R.setRenderTarget(null); water.visible = true; root.scale.y = 1; } root.position.y = ry; R.render(S, C);
 }
-return { frame: frame, resize: resize, low: function () { mirror = false; water.material.uniforms.on.value = 0; }, R: R, S: S };
+/* заранее: значки всех бонусов и стеклянный шар, чтобы первый бонус в игре не вызывал заминку */
+var warmG = new T.Group(); warmG.visible = false; Object.keys(ICON).forEach(function (n) { warmG.add(icon(n)); }); warmG.add(new T.Mesh(gS, fres('#6fd0ff', 2.0, .07))); root.add(warmG);
+var wq = 0; function warm() { if (!wq) wq = requestAnimationFrame(function () { wq = 0; Kit.prewarm(R, S, C); }); } Kit.onModel.push(warm); warm();
+/* качество отражения в воде: 0 — полное, 1 — мельче, 2 — обновляется через кадр, 3 — без отражения */
+function quality(q) { rtK = q >= 1 ? .3 : .4; mirE = q >= 2 ? 2 : 1; mirror = q < 3; water.material.uniforms.on.value = mirror ? 1 : 0; }
+return { frame: frame, resize: resize, quality: quality, low: function () { mirror = false; water.material.uniforms.on.value = 0; }, R: R, S: S };
 };

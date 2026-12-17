@@ -10,7 +10,7 @@
 <title>Moti Game: Online</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=210">
+<link rel="stylesheet" href="g3-ui.css?v=211">
 <style>#start.ui::before{background-image:url(g3-a-conline.webp)}#hud{align-items:flex-start;gap:5px}#hud>#me{position:relative;display:block;flex:1;max-width:236px;min-width:0;min-height:0;padding:13px 19px 14px;background:none;isolation:isolate}#me::before{content:"";position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:26px 22px 24px;border-image:url(g3-u-hud.webp) 72 62 62 fill/26px 22px 24px stretch}
 #me .top{display:flex;justify-content:space-between;gap:6px;font:700 13px Unbounded,sans-serif}#hud span{margin:0}#hLvl{color:#ffd58a}.bar{position:relative;height:13px;margin-top:4px;border-radius:7px;overflow:hidden;background:rgba(8,3,16,.85);box-shadow:inset 0 0 0 1px rgba(255,200,130,.25)}.bar i{display:block;height:100%;border-radius:7px;transition:width .15s;box-shadow:inset 0 3px 2px rgba(255,255,255,.45)}#hpBar i{background:linear-gradient(#ff7a8a,#d9203c)}#xpBar i{background:linear-gradient(#8fe8ff,#2a94e0)}.bar span{position:absolute;inset:0;margin:0!important;font:700 10px/13px Onest,sans-serif;letter-spacing:0;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
 #goldBox{color:#ffd58a}#online{color:#a8f0b0}#online img.em{width:15px!important;height:15px!important;vertical-align:-2px!important}
@@ -75,14 +75,15 @@
 </div>
 <div id="panel" class="ui hide"><div class="card" id="pc"></div></div>
 
-<script src="g3-emo.js?v=210"></script>
-<script src="g3-play.js?v=210"></script>
+<script src="g3-emo.js?v=211"></script>
+<script src="g3-play.js?v=211"></script>
 <script>Object.assign(EMO, {"\ue000": "stick", "\ue001": "wsword", "\ue002": "isword", "\ue003": "bone", "\ue004": "fsword", "\ue005": "shirt", "\ue006": "leather", "\ue007": "iron", "\ue008": "royal", "\ue009": "fur", "\ue00a": "magma", "\ue00b": "voida", "\ue00c": "crown", "\ue00d": "frost", "\ue00e": "lava", "\ue00f": "shadow", "\ue010": "legend", "\ue011": "cloudA", "\ue012": "thunderA", "\ue013": "galaxyA", "\ue014": "storm", "\ue015": "star", "\ue016": "galaxy", "\ue017": "gummyA", "\ue018": "chocoA", "\ue019": "royalC", "\ue01a": "lollis", "\ue01b": "chocoh", "\ue01c": "sweetl", "\ue01d": "sugar", "\ue01e": "cocoa", "\ue01f": "sprink", "\ue020": "ustone", "\ue021": "cloudp", "\ue022": "bolt", "\ue023": "stard", "\ue024": "ice", "\ue025": "ember", "\ue026": "soul", "\ue027": "goo", "\ue028": "cap", "\ue029": "fang", "\ue02a": "bonep", "\ue02b": "wing", "\ud83e\uddd9": "r_elder", "\ud83e\udded": "r_wander", "\ud83d\udd2d": "r_star", "\ud83e\uddc1": "r_baker", "\ud83c\udfa9": "r_merchant", "\u2692": "r_smith", "\ud83d\udc8e": "r_jewel", "\ud83e\udd4a": "r_arena", "\ud83c\udf6a": "r_cookie", "\ud83c\udf6c": "r_confect", "\ud83c\udf0c": "galaxyG"});</script>
-<script src="g3-three.min.js?v=210"></script>
-<script src="g3-gltf.js?v=210"></script>
-<script src="g3-packs.js?v=210"></script>
-<script src="g3-kit.js?v=210"></script>
-<script src="g3-rpg3d.js?v=210"></script>
+<script src="g3-three.min.js?v=211"></script>
+<script src="g3-gltf.js?v=211"></script>
+<script src="g3-perf.js?v=211"></script>
+<script src="g3-packs.js?v=211"></script>
+<script src="g3-kit.js?v=211"></script>
+<script src="g3-rpg3d.js?v=211"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html?v=20261210';
@@ -98,12 +99,13 @@ let G3 = null, ctx = null; try { G3 = /[?&]2d/.test(location.search) ? null : Rp
 if (!G3){ const n = $('c').cloneNode(); $('c').replaceWith(n); ctx = n.getContext('2d', { alpha: false }); }
 const cv = $('c');
 let W, H, DPR, T, spr = {};
-let dprCap = 2, perfAcc = 0, perfN = 0;
-function perfTick(ms){ if (ms > 100 || ms <= 0) return; perfAcc += ms; perfN++;
-  if (perfN >= 120){ const avg = perfAcc/perfN; perfAcc = perfN = 0; if (avg > 20 && dprCap > 1){ dprCap = dprCap > 1.5 ? 1.5 : 1; resize(); } else if (avg > 22 && G3) G3.low(); } }
+let dprCap = 1.5;
+/* частота кадров: качество подбирает g3-perf.js */
+function perfTick(ms){ MQ.tick(ms); }
 function resize(){ DPR = Math.min(devicePixelRatio||1, dprCap); W = innerWidth; H = innerHeight;
   if (G3) G3.resize(W, H, DPR); else { cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); } T = Math.floor(Math.min(W, H) / 8); spr = {}; }
 addEventListener('resize', resize); resize();
+MQ.start('rpg', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 
 // ---------- звук ----------
 let ac;

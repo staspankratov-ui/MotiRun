@@ -118,5 +118,5 @@ function draw(G, dt) { var P = G.P, s = Math.min(.05, dt / 60), t = G.t, n, k, g
 /* реплика со значками внутри облачка */
 K.plain = function (s, x, y, max, size) { var x2 = K.x, L = Emo.split(s), w = 0, q = size * 1.3; L.forEach(function (p) { p.w = p.i ? q : x2.measureText(p.t).width; w += p.w; }); var k = Math.min(1, max / w); x2.save(); x2.translate(x, y); x2.scale(k, k); x2.textAlign = 'left'; x = -w / 2; L.forEach(function (p) { if (p.i) { if (p.i.complete) x2.drawImage(p.i, x, -q * .55, q, q); } else x2.fillText(p.t, x, 0); x += p.w; }); x2.restore(); };
 var TR = { stick: '#d8b080', wsword: '#ffe0a0', isword: '#dfe8ff', bone: '#fff6e0', fsword: '#ff8a2a', frost: '#9fe6ff', lava: '#ff6a2a', shadow: '#b060ff', legend: '#ffe14a', storm: '#fff38a', star: '#8fe8ff', galaxy: '#ff9ae8', lollis: '#ff7ab0', chocoh: '#e0a070', sweetl: '#fff0fa' };
-return { K: K, resize: function (w, h, d) { K.size(w, h, d); }, low: K.low, frame: draw };
+return { K: K, resize: function (w, h, d) { K.size(w, h, d); }, low: K.low, quality: K.quality, frame: draw };
 };

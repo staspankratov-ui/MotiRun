@@ -39,7 +39,7 @@ function build(G, cx, cz) { var L = { rock: [], hard: [], ore: [], gold: [] }, z
 var FIT = { rock: [1.04, 1.02], hard: [1.04, 1.02], ore: [1.33, 1.36], gold: [1.10, 1.10] };
 var U = new T.Vector3(), V = new T.Vector3(), X = new T.Vector3(), Z = new T.Vector3(), M4 = new T.Matrix4(), seen = new Map();
 function place(p, k) { /* кирка в лапке: k — фаза удара от 1 до 0 */ var th = k > 0 ? (k > .5 ? lerp(-.75, 1.55, (1 - k) * 2) : lerp(1.55, -.35, (.5 - k) * 2)) : -.35, dx = p.fx, dz = p.fy, sx = dz === 0 && dx < 0 ? -1 : 1; U.set(dx * Math.sin(th), Math.cos(th), dz * Math.sin(th)); X.set(dx * Math.cos(th), -Math.sin(th), dz * Math.cos(th)); Z.crossVectors(X, U); M4.makeBasis(X, U, Z); pk.quaternion.setFromRotationMatrix(M4); V.set(p.x + dx * .34 - dz * .50, .24, p.y + dz * .34 + dx * .50 + .08); pk.position.copy(V); }
-var G3 = { K: K, resize: function (w, h, d) { K.size(w, h, d); }, low: K.low,
+var G3 = { K: K, resize: function (w, h, d) { K.size(w, h, d); }, low: K.low, quality: K.quality,
   frame: function (G, dt) { var p = G.p, s = Math.min(.05, dt / 60), i, n, k, e, g; K.clear(); if (!G.grid || !p) { K.render(s); return; }
     /* камера */
     var tw = Math.min(K.W, K.H) / 8.5 * 1.10, D = K.H / (2 * tw * Math.tan(C.fov * PI / 360)), cx = G.cam.x / G.T, cz = G.cam.y / G.T; if (G.shake > 0) { cx += (Math.random() - .5) * G.shake / G.T * .8; cz += (Math.random() - .5) * G.shake / G.T * .8; }

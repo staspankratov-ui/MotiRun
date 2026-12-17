@@ -25,8 +25,10 @@ function key() { var k = ls('mochi_key'); if (!k || !/^[\w-]{22,64}$/.test(k)) {
 function tgu() { return window.Telegram && Telegram.WebApp || {}; }
 function post(p, b) { if (tgu().initData) b.init = tgu().initData; b.key = key(); var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
   return fetch(API + p, { method: 'POST', body: JSON.stringify(b), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', signal: c ? c.signal : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); }).catch(function () { return { status: 0 }; }).then(function (j) { clearTimeout(t); return j; }); }
+/* при плохой связи безопасные запросы (билет и таблица) повторяются ещё раз */
+function again(p, b) { return post(p, b).then(function (r) { if (r.status !== 0) return r; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return post(p, b); }); }); }
 var T = {}; /* билеты: сервер выдаёт их в начале игры */
-function begin(g) { var d = diff(g); T[g + d] = post('start', { game: g, diff: d }).then(function (r) { return r.t || null; }); return d; }
+function begin(g) { var d = diff(g); T[g + d] = again('start', { game: g, diff: d }).then(function (r) { return r.t || null; }); return d; }
 var last = null, sent = function (g, d, v) { var k = 'mochi_sent_' + g + '_' + d; if (v === undefined) return +ls(k) || 0; ls(k, v); };
 /* отправить результат; имя нужно только в первый раз */
 function send(r, name) { var id = r.g + r.d; return (T[id] || Promise.resolve(null)).then(function (t) { if (!t) return { status: 0 }; return post('score', { game: r.g, diff: r.d, score: r.score, lvl: r.lvl || 0, t: t, name: name }); }).then(function (a) {
@@ -47,7 +49,7 @@ function finish(g, d, score, lvl) { var box = document.querySelector('.lbRes'), 
 function submit(r, name, box, fail) { return send(r, name).then(function (a) { if (last !== r && fail === undefined) return; if (a.status === 200) place(box, a, r); else if (a.status === 422 && fail) fail(ERR[a.error] || ERR.name); else if (a.status === 422) { ls('mochi_name', ''); ask(box, 'Choose a name for the leaderboard:', 'Save', function (v, f2) { submit(r, v, box, f2); }); } else if (a.status === 429 && a.error === 'many' && fail) fail(ERR.many); else off(box); return a; }); }
 /* Online и казино: результат растёт по ходу игры, отправляется сам, если имя уже выбрано */
 var busy = 0; function push(g, d, score, lvl) { score = Math.floor(score); if (!(score > 0)) return; if (score > best(g, d)) best(g, d, score); if (!ls('mochi_name') || score <= sent(g, d) || busy) return; busy = 1; var r = { g: g, d: d, score: score, lvl: lvl }; (T[g + d] ? Promise.resolve() : ticket(g, d)).then(function () { return send(r); }).then(function (a) { if (a.status === 409) T[g + d] = null; setTimeout(function () { busy = 0; }, 20000); }); }
-function ticket(g, d) { T[g + d] = post('start', { game: g, diff: d }).then(function (r) { return r.t || null; }); return T[g + d]; }
+function ticket(g, d) { T[g + d] = again('start', { game: g, diff: d }).then(function (r) { return r.t || null; }); return T[g + d]; }
 
 /* ---------- окно лидеров ---------- */
 var W = null, cur = null, seq = 0;
@@ -57,11 +59,19 @@ function close() { if (W) W.classList.add('hide'); seq++; }
 function tabs() { var G = W.querySelector('.lbG'), Q = W.querySelector('.lbD'); G.textContent = ''; Q.textContent = ''; G.classList.toggle('hide', !cur.games);
   if (cur.games) Object.keys(GAME).forEach(function (g) { var b = el('button', g === cur.g ? 'on' : '', ICON[g] + ' ' + GAME[g]); b.onclick = function () { cur.g = g; cur.d = diff(g); tabs(); load(); }; G.append(b); });
   D.forEach(function (d) { var b = el('button', d === cur.d ? 'on' : '', NAME[d]); b.onclick = function () { cur.d = d; tabs(); load(); }; Q.append(b); }); W.querySelector('.lbWhat').textContent = WHAT[cur.g] + ' · ' + (cur.games ? '' : GAME[cur.g] + ' · ') + NAME[cur.d]; }
-function load() { var n = ++seq, L = W.querySelector('.lbList'), M = W.querySelector('.lbMe'), g = cur.g, d = cur.d; L.textContent = ''; M.textContent = ''; L.append(el('div', 'lbEmpty', 'Loading…'));
-  post('board', { game: g, diff: d }).then(function (a) { if (n !== seq) return; L.textContent = ''; var mine = best(g, d);
-    if (a.status !== 200) { L.append(el('div', 'lbEmpty', 'The leaderboard is not available right now. Try again a little later.')); if (mine) M.append(el('div', 'lbMsg', 'Your best: ' + lab(g, mine))); return; }
-    if (!a.rows.length) L.append(el('div', 'lbEmpty', 'No one is here yet. Be the first!'));
-    a.rows.forEach(function (r, i) { var q = el('div', 'lbR' + (r.me ? ' me' : '')), p = el('span', 'n p' + (i + 1), String(i + 1)), b; q.append(p, el('b', '', r.name), el('span', 's', (g === 'rpg' ? 'Lv. ' : '') + fmt(r.score))); if (r.id !== undefined) { b = el('button', 'lbDel', '×'); b.setAttribute('aria-label', 'Hide'); b.onclick = function () { if (b.dataset.q) { post('hide', { id: r.id }).then(load); return; } b.dataset.q = 1; b.textContent = 'Hide?'; }; q.append(b); } L.append(q); });
+/* таблица хранится в телефоне: открывается сразу, а свежая подгружается с сервера */
+function ck(g, d) { return 'mochi_lb_' + g + '_' + d; }
+function rowsOf(L, a, g, live) { if (!a.rows.length) L.append(el('div', 'lbEmpty', 'No one is here yet. Be the first!'));
+  a.rows.forEach(function (r, i) { var q = el('div', 'lbR' + (r.me ? ' me' : '')), p = el('span', 'n p' + (i + 1), String(i + 1)), b; q.append(p, el('b', '', r.name), el('span', 's', (g === 'rpg' ? 'Lv. ' : '') + fmt(r.score))); if (live && r.id !== undefined) { b = el('button', 'lbDel', '×'); b.setAttribute('aria-label', 'Hide'); b.onclick = function () { if (b.dataset.q) { post('hide', { id: r.id }).then(load); return; } b.dataset.q = 1; b.textContent = 'Hide?'; }; q.append(b); } L.append(q); }); }
+function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+function load() { var n = ++seq, L = W.querySelector('.lbList'), M = W.querySelector('.lbMe'), g = cur.g, d = cur.d, c = null; L.textContent = ''; M.textContent = '';
+  try { c = JSON.parse(ls(ck(g, d)) || 'null'); if (!c || !Array.isArray(c.rows)) c = null; } catch (e) { c = null; }
+  if (c) rowsOf(L, c, g, false); else L.append(el('div', 'lbEmpty', 'Loading…'));
+  again('board', { game: g, diff: d }).then(function (a) { if (n !== seq) return; var mine = best(g, d);
+    if (a.status !== 200 || !Array.isArray(a.rows)) { if (c) { L.append(el('div', 'lbEmpty', 'No connection · updated ' + ago(c.t))); foot(c, g, d, mine, M); return; }
+      L.textContent = ''; L.append(el('div', 'lbEmpty', 'The leaderboard is not available right now. Try again a little later.')); if (mine) M.append(el('div', 'lbMsg', 'Your best: ' + lab(g, mine))); return; }
+    L.textContent = ''; rowsOf(L, a, g, true);
+    ls(ck(g, d), JSON.stringify({ t: Date.now(), name: a.name, me: a.me, rows: a.rows.map(function (r) { return { name: r.name, score: r.score, me: r.me }; }) }));
     foot(a, g, d, mine, M); }); }
 function foot(a, g, d, mine, M) { M.textContent = ''; var r = last && last.g === g && last.d === d && !last.done ? last : (g === 'rpg' || g === 'casino') && mine > sent(g, d) ? { g: g, d: d, score: mine } : null;
   if (r && (!a.name || !a.me || r.score > a.me.score)) { var go = function (v, fail) { (T[g + d] && last === r ? Promise.resolve() : ticket(g, d)).then(function () { return send(r, v); }).then(function (q) { if (q.status === 200) load(); else if (fail) fail(ERR[q.error] || 'Could not save, try again later'); }); }; if (a.name) { if (!r.try) { r.try = 1; go(); } } else { ask(M, 'Put ' + lab(g, r.score) + ' on the board everyone can see:', 'Save', go); return; } }
