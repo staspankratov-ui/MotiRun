@@ -10,7 +10,7 @@
 <title>Moti Game: Miner</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=211">
+<link rel="stylesheet" href="g3-ui.css?v=212">
 <style>#start.ui::before{background-image:url(g3-a-cmine.webp)}.rocks{display:flex;gap:14px;justify-content:center;margin-top:14px}.rock{width:130px;height:130px;border-radius:30px;background:url(g3-i-r_brock.webp) center/100% 100%;position:relative;display:grid;place-items:center;cursor:pointer;transition:transform .12s}.rock .ic img.em{width:96px;height:96px;margin:0}.rock:active{transform:scale(.96)}.rock .sp{position:absolute;font-size:17px;animation:tw 1.2s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}.rock.hit{animation:shk .12s linear 4}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}.rock.good{box-shadow:0 0 34px 8px rgba(255,200,80,.6),inset 0 0 60px rgba(255,200,80,.75)}.rock.bad{box-shadow:0 0 30px 6px rgba(255,70,80,.5),inset 0 0 60px rgba(255,60,70,.7)}.rock.dim{opacity:.55;transform:scale(.9)}.rock .lbl{position:absolute;bottom:-40px;left:-8px;right:-8px;font-size:12.5px;line-height:1.2;color:#cfc3da}#bResult{min-height:40px;margin-top:46px;font:700 16px/1.25 Unbounded,sans-serif}
 .shop{display:flex;flex-direction:column;gap:8px;margin-top:10px}.shop button{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin:0!important;min-height:50px!important;padding:0 14px;background:rgba(255,154,60,.16)!important;border:1px solid rgba(255,170,96,.5)!important;color:#fff6ea!important;font:500 15px Onest,sans-serif!important;text-align:left!important}.shop button span:last-child{font-weight:700;white-space:nowrap}.shop button:disabled{opacity:.5}
 #shopUi.ui,#bonusUi.ui{background:linear-gradient(rgba(8,5,16,.35),rgba(8,5,16,.78)),#0a0614 url(g3-a-bmine.webp) 50% 30%/cover!important}#hDia.done{filter:drop-shadow(0 0 9px #4dffa0);color:#9dffc6}#hHp{letter-spacing:-.02em}#hud>div{padding:0 9px}#hHp img.em{width:20px;height:20px;margin:0}</style>
@@ -68,6 +68,10 @@
       <button id="bLamp"></button>
       <button id="bHeart"></button>
       <button id="bHeal"></button>
+      <button id="bVest"></button>
+      <button id="bMask"></button>
+      <button id="bKit"></button>
+      <button id="bTnt"></button>
     </div>
     <button id="nextBtn">DEEPER ↓</button>
   </div>
@@ -90,14 +94,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=211"></script>
-<script src="g3-play.js?v=211"></script>
-<script src="g3-three.min.js?v=211"></script>
-<script src="g3-gltf.js?v=211"></script>
-<script src="g3-perf.js?v=211"></script>
-<script src="g3-packs.js?v=211"></script>
-<script src="g3-kit.js?v=211"></script>
-<script src="g3-mine3d.js?v=211"></script>
+<script src="g3-emo.js?v=212"></script>
+<script src="g3-play.js?v=212"></script>
+<script src="g3-three.min.js?v=212"></script>
+<script src="g3-gltf.js?v=212"></script>
+<script src="g3-perf.js?v=212"></script>
+<script src="g3-packs.js?v=212"></script>
+<script src="g3-kit.js?v=212"></script>
+<script src="g3-mine3d.js?v=212"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html?v=20261210';
@@ -128,7 +132,11 @@ addEventListener('resize', resize); resize();
 MQ.start('mine', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 
 // сложность: Normal = прежние правила
-const DL = { easy: { hp:4, en:.65, es:.85, tp:.7, q:.8, gr:.018 }, normal: { hp:3, en:1, es:1, tp:1, q:1, gr:.025 }, hard: { hp:3, en:1.35, es:1.12, tp:1.15, q:1.2, gr:.042 } };
+/* сложность: hp — сердца, en — сколько монстров, es — их скорость, eh — их добавочная прочность, tp/tc — доля и предел ловушек в руде,
+   q — сколько алмазов нужно найти, gr — шанс снаряжения в камне, la — поправка яркости лампы */
+const DL = { easy:   { hp:5, en:.5,  es:.8,  eh:0, tp:.55, tc:.4,  q:.7,  gr:.035, la:.6 },
+             normal: { hp:3, en:1,   es:1,   eh:0, tp:1,   tc:.55, q:1,   gr:.025, la:0 },
+             hard:   { hp:2, en:1.7, es:1.3, eh:1, tp:1.45,tc:.72, q:1.35,gr:.02,  la:-.7 } };
 let DF = Moti.diff('mine'), DV = DL[DF];
 function setDiff(d){ if (state !== 'menu' && state !== 'over') return false; DF = d; DV = DL[d]; best = store.get(); $('bestStart').textContent = best; }
 const store = { get(){ return Moti.best('mine', DF); }, set(v){ Moti.best('mine', DF, v); } };
@@ -183,7 +191,7 @@ function genLevel(n){
     if (r < .075){ grid[y][x] = 3; ores.push([x,y]); }
     else if (r < .105) grid[y][x] = 4;
   }
-  const trapP = Math.min(.55, (.34 + n*.04)*DV.tp);  // ловушек больше
+  const trapP = Math.min(DV.tc, (.34 + n*.04)*DV.tp);  // ловушек больше
   for (const [x,y] of ores){ const r = Math.random(); ore[x+','+y] =
     r < .3 ? 'dia' : r < .3+trapP*.4 ? 'bomb' : r < .3+trapP*.75 ? 'spider' : r < .3+trapP ? 'gas' : r < .3+trapP+.1 ? 'gold' : r < .3+trapP+.19 ? 'gear' : 'empty'; }
   // гарантируем, что алмазов хватает
@@ -203,7 +211,7 @@ function genLevel(n){
 }
 function spawnEnemy(type, x, y){
   const a = Math.random()*6.28;
-  enemies.push({ type, x, y, vx: Math.cos(a), vy: Math.sin(a), hp: type==='bat' ? 2 : type==='spider' ? 4 : 3, hurt:0, t: Math.random()*100 });
+  enemies.push({ type, x, y, vx: Math.cos(a), vy: Math.sin(a), hp: (type==='bat' ? 2 : type==='spider' ? 4 : 3) + DV.eh, hurt:0, t: Math.random()*100 });
 }
 const tileAt = (x,y) => (x<0||y<0||x>=MW||y>=MH) ? 2 : grid[y][x];
 const solidT = c => c===1||c===2||c===3||c===4;
@@ -212,6 +220,7 @@ const solidAt = (x,y) => solidT(tileAt(Math.floor(x), Math.floor(y)));
 // ---------- состояние ----------
 let state = 'menu', p, cam = {x:0,y:0}, lvl = 1, gold = 0, diaTotal = 0, t = 0, shake = 0;
 let up = { pick:0, lamp:0, maxHp:3 };
+const upV = { pick:0, lamp:0, maxHp:3 }; function upView(){ upV.pick = up.pick; upV.lamp = up.lamp + DV.la; upV.maxHp = up.maxHp; return upV; }   // лампа с поправкой на сложность
 const input = { x:0, y:0, pick:false };
 // бонусы в блоках: бронежилеты (−50% урона, держат 3/5/8 ударов) и противогаз
 const GEAR = {
@@ -231,20 +240,24 @@ function giveGear(k, x, y){
 }
 function newPlayer(x, y){ return { x, y, r:.3, fx:1, fy:0, hp: up.maxHp, inv:0, swing:0, cd:0, slow:0, moving:false }; }
 function startLevel(keepHp){
-  if (mask && keepHp) toast('😷 Your gas mask wore out', 1400); mask = false;
+  if (mask && keepHp && !maskNext) toast('😷 Your gas mask wore out', 1400); mask = maskNext; maskNext = false;
   const hpOld = p ? p.hp : up.maxHp;
   const [sx, sy] = genLevel(lvl); p = newPlayer(sx, sy); if (keepHp) p.hp = Math.min(up.maxHp, hpOld);
+  if (tnt > 0){ tnt = 0; const R = 3.2;   // динамит из магазина: камень вокруг входа расчищен, руда остаётся
+    for (let y=Math.floor(sy-R); y<=Math.floor(sy+R); y++) for (let x=Math.floor(sx-R); x<=Math.floor(sx+R); x++){ if (Math.hypot(x+.5-sx, y+.5-sy) > R) continue; const c = tileAt(x,y); if (c === 1 || c === 4){ grid[y][x] = 0; hp[y][x] = 0; } }
+    setTimeout(() => toast('💣 Dynamite cleared the way!', 1500), 1700); }
   cam.x = p.x*T; cam.y = p.y*T; state = 'play'; updHud();
   ['start','shopUi','bonusUi','over'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
   if (isTouch) ['joyZone','joy','pick'].forEach(id => $(id).classList.remove('hide'));
   toast(`Mine ${lvl}: find ${quota} 💎`);
 }
 function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
-let runCoins = 0;
-function newGame(){ runCoins = 0; lvl = 1; gold = 0; diaTotal = 0; DF = Moti.begin('mine'); DV = DL[DF]; best = store.get(); up = { pick:0, lamp:0, maxHp:DV.hp }; p = null; vest = null; mask = false;
+let runCoins = 0, coinK = 1, extraLife = 0, maskNext = false;
+function newGame(){ runCoins = 0; lvl = 1; gold = 0; diaTotal = 0; DF = Moti.begin('mine'); DV = DL[DF]; best = store.get(); up = { pick:0, lamp:0, maxHp:DV.hp }; p = null; vest = null; mask = false; tnt = 0;
   const used = takeBoosts();
   if (used.mine_pick) up.pick = 1; if (used.mine_lamp) up.lamp = 1; if (used.mine_heart) up.maxHp++; if (used.mine_gold) gold = 30;
-  startLevel(false); renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt, 2000), 1700); }
+  extraLife = used.mine_life ? 1 : 0; maskNext = !!used.mine_mask; coinK = used.mine_coins ? 1.5 : 1;
+  startLevel(false); if (used.mine_vest){ vest = { k:'vest1', left: GEAR.vest1.hits }; updHud(); } renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt, 2000), 1700); }
 function updHud(){ const full = Math.floor(Math.max(0, p.hp) + 1e-6), half = p.hp - full >= .5 ? 1 : 0;
   $('hHp').textContent = '❤'.repeat(full) + (half ? '💔' : '') + '🖤'.repeat(Math.max(0, up.maxHp - full - half)) + (vest ? ` 🦺${vest.left}` : '') + (mask ? ' 😷' : '');
   $('hDia').textContent = `💎 ${lvlDia}/${quota}`; $('hDia').classList.toggle('done', lvlDia >= quota); $('hGold').textContent = gold; $('hLvl').textContent = lvl; }
@@ -258,7 +271,7 @@ function hurt(dmg=1, fromX, fromY){
     if (vest.left <= 0){ vest = null; toast('🦺 Vest broke!', 1200); } }
   p.hp = Math.round((p.hp - dmg)*2)/2; p.inv = 45; shake = 10; sfx.hurt(); haptic('hit'); updHud();
   if (fromX !== undefined){ const dx = p.x-fromX, dy = p.y-fromY, d = Math.hypot(dx,dy)||1; tryMove(dx/d*.4, 0); tryMove(0, dy/d*.4); }
-  if (p.hp <= 0) gameOver();
+  if (p.hp <= 0){ if (extraLife > 0){ extraLife--; p.hp = Math.min(2, up.maxHp); p.inv = 150; toast('🩹 First-aid kit saved you!', 1800); sfx.dia(); haptic('win'); updHud(); } else gameOver(); }
 }
 
 function gameOver(){
@@ -270,8 +283,8 @@ function gameOver(){
 }
 function levelDone(){
   state = 'shop'; sfx.win(); haptic('win'); input.x = input.y = 0;
-  { const rw = Moti.coins(50*lvl, DF), g = Math.max(1, Moti.coins(5*lvl, DF)); addCoins(rw); runCoins += rw; gold += g; let ex = ''; if (lvl % 4 === 0){ p.hp = up.maxHp; ex = ' and a full heal ❤️'; }
-    $('bReward').textContent = `🎁 Reward for mine ${lvl}: +${rw} 🪙 coins, +${g} gold${ex} · next one: +${Moti.coins(50*(lvl+1), DF)} 🪙`; updHud(); }
+  { const rw = Math.round(Moti.coins(50*lvl, DF)*coinK), g = Math.max(1, Moti.coins(5*lvl, DF)); addCoins(rw); runCoins += rw; gold += g; let ex = ''; if (lvl % 4 === 0){ p.hp = up.maxHp; ex = ' and a full heal ❤️'; }
+    $('bReward').textContent = `🎁 Reward for mine ${lvl}: +${rw} 🪙 coins, +${g} gold${ex} · next one: +${Math.round(Moti.coins(50*(lvl+1), DF)*coinK)} 🪙`; updHud(); }
   ['joyZone','joy','pick'].forEach(id => $(id).classList.add('hide'));
   if (diaTotal > best){ best = diaTotal; store.set(best); }
   setTimeout(startBonus, 500);
@@ -318,14 +331,27 @@ document.querySelectorAll('.rock').forEach(r => r.onclick = () => {
   }, 520);
 });
 $('bonusNext').onclick = openShop;
-const cost = { pick: () => 14 + up.pick*16, lamp: () => 10 + up.lamp*12, heart: () => 25 + (up.maxHp-3)*18, heal: () => 8 + lvl*2 };
+const cost = { pick: () => 14 + up.pick*16, lamp: () => 10 + up.lamp*12, heart: () => Math.max(20, 25 + (up.maxHp-3)*18), heal: () => 8 + lvl*2,
+  vest: () => [18, 34, 60, 20][vestTier()], mask: () => 12 + lvl*2, kit: () => 40 + lvl*4, tnt: () => 16 + lvl*2 };
+/* какой жилет продаётся: следующий по силе; у тяжёлого — ремонт до полного */
+const VK = ['vest1','vest2','vest3']; function vestTier(){ return vest ? Math.min(3, VK.indexOf(vest.k) + 1) : 0; }
+let tnt = 0;   // динамит: расчищает камень вокруг Моти в начале следующей шахты
 function renderShop(){
   $('sGold').textContent = gold;
   $('bPick').innerHTML = `<span>⛏ Pickaxe Lv.${up.pick+2} — digs faster</span><span>🪙${cost.pick()}</span>`; $('bPick').disabled = gold < cost.pick() || up.pick >= 5;
   $('bLamp').innerHTML = `<span>🔦 Brighter lamp</span><span>🪙${cost.lamp()}</span>`; $('bLamp').disabled = gold < cost.lamp() || up.lamp >= 4;
   $('bHeart').innerHTML = `<span>❤ +1 heart</span><span>🪙${cost.heart()}</span>`; $('bHeart').disabled = gold < cost.heart() || up.maxHp >= 7;
   $('bHeal').innerHTML = `<span>🩹 Full heal</span><span>🪙${cost.heal()}</span>`; $('bHeal').disabled = gold < cost.heal() || p.hp >= up.maxHp;
+  const vt = vestTier(), vg = GEAR[VK[Math.min(2, vt)]];
+  $('bVest').innerHTML = `<span>🦺 ${vt === 3 ? 'Repair heavy vest' : vg.n} — −50% damage, ${vg.hits} hits</span><span>🪙${cost.vest()}</span>`; $('bVest').disabled = gold < cost.vest() || (vt === 3 && vest.left >= 8);
+  $('bMask').innerHTML = `<span>😷 Gas mask for the next mine</span><span>🪙${cost.mask()}</span>`; $('bMask').disabled = gold < cost.mask() || maskNext;
+  $('bKit').innerHTML = `<span>🩹 First-aid kit — revives once</span><span>🪙${cost.kit()}</span>`; $('bKit').disabled = gold < cost.kit() || extraLife > 0;
+  $('bTnt').innerHTML = `<span>💣 Dynamite — clears rock around the start</span><span>🪙${cost.tnt()}</span>`; $('bTnt').disabled = gold < cost.tnt() || tnt > 0;
 }
+$('bVest').onclick = () => { gold -= cost.vest(); const k = VK[Math.min(2, vestTier())]; vest = { k, left: GEAR[k].hits }; sfx.gold(); renderShop(); };
+$('bMask').onclick = () => { gold -= cost.mask(); maskNext = true; sfx.gold(); renderShop(); };
+$('bKit').onclick = () => { gold -= cost.kit(); extraLife = 1; sfx.gold(); renderShop(); };
+$('bTnt').onclick = () => { gold -= cost.tnt(); tnt = 1; sfx.gold(); renderShop(); };
 $('bPick').onclick = () => { gold -= cost.pick(); up.pick++; sfx.gold(); renderShop(); };
 $('bLamp').onclick = () => { gold -= cost.lamp(); up.lamp++; sfx.gold(); renderShop(); };
 $('bHeart').onclick = () => { gold -= cost.heart(); up.maxHp++; p.hp++; sfx.gold(); renderShop(); };
@@ -565,7 +591,7 @@ function drawMochi(sx, sy){
 function ver(ix, iz){ let h = 0; for (let y = iz-12; y <= iz+8; y++) for (let x = ix-7; x <= ix+7; x++) h = (h*31 + tileAt(x, y)) | 0; return h; }
 let frDt = 1;
 function draw(){
-  if (G3){ G3.frame({ grid, MW, MH, hp, HP, p, cam, T, t, state, shake, up, enemies: enemies||[], bombs: bombs||[], gases: gases||[], parts: parts||[], texts: texts||[], exitX, exitY, lvlDia, quota, target, ver, vest: vest && GEAR[vest.k].col, mask }, frDt); if (shake > 0){ shake *= .86; if (shake < .5) shake = 0; }
+  if (G3){ G3.frame({ grid, MW, MH, hp, HP, p, cam, T, t, state, shake, up: upView(), enemies: enemies||[], bombs: bombs||[], gases: gases||[], parts: parts||[], texts: texts||[], exitX, exitY, lvlDia, quota, target, ver, vest: vest && GEAR[vest.k].col, mask }, frDt); if (shake > 0){ shake *= .86; if (shake < .5) shake = 0; }
     const v = $('veil').style, o = p && p.inv > 0 && state !== 'shop' ? Math.min(.5, p.inv/60) : 0; v.boxShadow = p && p.slow > 0 ? 'inset 0 0 120px 24px rgba(90,220,70,.4)' : o ? `inset 0 0 120px 30px rgba(255,40,50,${o.toFixed(2)})` : ''; return; }
   ctx.fillStyle = '#120d16'; ctx.fillRect(0, 0, W, H);
   if (!grid || !p) return;
@@ -593,7 +619,7 @@ function draw(){
   for (const q of parts){ ctx.globalAlpha = Math.min(1, q.l/20); ctx.fillStyle = q.c; ctx.fillRect(ox + q.x*T - q.s*T/2, oy + q.y*T - q.s*T/2, q.s*T, q.s*T); }
   ctx.globalAlpha = 1;
   // темнота и фонарь
-  const lx = Math.round(ox + p.x*T), ly = Math.round(oy + p.y*T), R = Math.round(T*(3.0 + up.lamp*.8));
+  const lx = Math.round(ox + p.x*T), ly = Math.round(oy + p.y*T), R = Math.round(T*(3.0 + (up.lamp + DV.la)*.8));
   if (!darkS || darkR !== R){ darkR = R; darkS = document.createElement('canvas'); darkS.width = darkS.height = R*2;
     const d = darkS.getContext('2d'), g = d.createRadialGradient(R, R, R*.5, R, R, R);
     g.addColorStop(0, 'rgba(10,6,14,0)'); g.addColorStop(1, 'rgba(10,6,14,.9)'); d.fillStyle = g; d.fillRect(0, 0, R*2, R*2); }
@@ -626,12 +652,12 @@ function draw(){
 }
 
 // ---------- цикл ----------
-let last = performance.now();
-function loop(now){ perfTick(now-last); const dt = Math.min(2, (now-last)/16.67); last = now; t += dt; frDt = dt; update(dt); draw(); requestAnimationFrame(loop); }
+const startEl = $('start'), hidden3d = () => !startEl.classList.contains('hide') || Moti.isOpen();
+function loop(now){ const dt = MQ.step(now); t += dt; frDt = dt; update(dt); if (!MQ.covered(hidden3d())) draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
 // ---------- бонусы из Moti Game: Bonus Casino ----------
-const MYB = {"mine_pick": {"e": "⛏", "n": "Pickaxe Lv.2", "d": "Start with an upgraded pickaxe", "p": 300}, "mine_lamp": {"e": "🔦", "n": "Bright lamp", "d": "See farther from the start", "p": 150}, "mine_heart": {"e": "❤️", "n": "+1 heart", "d": "One more heart from the start", "p": 250}, "mine_gold": {"e": "🪙", "n": "+30 gold", "d": "Spend it in the miner's shop right away", "p": 200}};
+const MYB = {"mine_pick": {"e": "⛏", "n": "Pickaxe Lv.2", "d": "Start with an upgraded pickaxe", "p": 300}, "mine_lamp": {"e": "🔦", "n": "Bright lamp", "d": "See farther from the start", "p": 150}, "mine_heart": {"e": "❤️", "n": "+1 heart", "d": "One more heart from the start", "p": 250}, "mine_gold": {"e": "🪙", "n": "+30 gold", "d": "Spend it in the miner's shop right away", "p": 200}, "mine_mask": {"e": "😷", "n": "Gas mask", "d": "Poison gas can’t hurt you in the first mine", "p": 160}, "mine_vest": {"e": "🦺", "n": "Light vest", "d": "Halves the damage of the first 3 hits", "p": 220}, "mine_coins": {"e": "🎁", "n": "Coin bonus", "d": "+50% coins for every mine in this run", "p": 300}, "mine_life": {"e": "🩹", "n": "First-aid kit", "d": "Revives Moti once with 2 hearts", "p": 400}};
 function getBoosts(){ try{ return JSON.parse(localStorage.getItem('mochi_boosts')) || {}; }catch(e){ return {}; } }
 function setBoosts(b){ try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){} }
 const boostOff = {};

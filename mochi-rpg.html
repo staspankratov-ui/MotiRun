@@ -10,7 +10,7 @@
 <title>Moti Game: Online</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=211">
+<link rel="stylesheet" href="g3-ui.css?v=212">
 <style>#start.ui::before{background-image:url(g3-a-conline.webp)}#hud{align-items:flex-start;gap:5px}#hud>#me{position:relative;display:block;flex:1;max-width:236px;min-width:0;min-height:0;padding:13px 19px 14px;background:none;isolation:isolate}#me::before{content:"";position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:26px 22px 24px;border-image:url(g3-u-hud.webp) 72 62 62 fill/26px 22px 24px stretch}
 #me .top{display:flex;justify-content:space-between;gap:6px;font:700 13px Unbounded,sans-serif}#hud span{margin:0}#hLvl{color:#ffd58a}.bar{position:relative;height:13px;margin-top:4px;border-radius:7px;overflow:hidden;background:rgba(8,3,16,.85);box-shadow:inset 0 0 0 1px rgba(255,200,130,.25)}.bar i{display:block;height:100%;border-radius:7px;transition:width .15s;box-shadow:inset 0 3px 2px rgba(255,255,255,.45)}#hpBar i{background:linear-gradient(#ff7a8a,#d9203c)}#xpBar i{background:linear-gradient(#8fe8ff,#2a94e0)}.bar span{position:absolute;inset:0;margin:0!important;font:700 10px/13px Onest,sans-serif;letter-spacing:0;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
 #goldBox{color:#ffd58a}#online{color:#a8f0b0}#online img.em{width:15px!important;height:15px!important;vertical-align:-2px!important}
@@ -20,7 +20,7 @@
 #joyZone{width:52%;height:48%}#joy{left:18px;bottom:calc(52px + env(safe-area-inset-bottom));width:140px;height:140px;opacity:.88}#knob{width:64px;height:64px;margin:-32px 0 0 -32px}
 .cb{position:fixed;z-index:3;display:flex;align-items:center;justify-content:center;border-radius:50%;background:url(g3-u-rdark.webp) center/cover;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));touch-action:none;transition:transform .08s}.cb.on{transform:scale(.92)}.cb img.em{width:54%;height:54%;margin:0}.cb .cd{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(rgba(8,2,18,.74) var(--p,0%),transparent 0);pointer-events:none}.cb small{position:absolute;left:0;right:0;bottom:-5px;text-align:center;font:700 11px Unbounded,sans-serif;color:#ffe7c4;text-shadow:0 1px 3px #000,0 0 2px #000}.cb.locked{filter:grayscale(1) brightness(.8);opacity:.62}
 #atk{right:16px;bottom:calc(58px + env(safe-area-inset-bottom));width:112px;height:112px;background-image:url(g3-u-rbtn.webp)}#atk .ai{display:contents}#sk1{right:134px;bottom:calc(40px + env(safe-area-inset-bottom))}#sk2{right:124px;bottom:calc(118px + env(safe-area-inset-bottom))}#sk3{right:30px;bottom:calc(180px + env(safe-area-inset-bottom))}#ult{right:106px;bottom:calc(200px + env(safe-area-inset-bottom));width:76px;height:76px}#sk4{right:26px;bottom:calc(262px + env(safe-area-inset-bottom))}#sk5{right:108px;bottom:calc(288px + env(safe-area-inset-bottom))}#sk1,#sk2,#sk3,#sk4,#sk5{width:68px;height:68px}#potN{bottom:0;font-size:13px}
-#ult .fill{position:absolute;inset:9%;border-radius:50%;background:linear-gradient(0deg,rgba(255,200,60,.62) var(--h,0%),transparent 0);pointer-events:none}#ult.ready{animation:glow .6s ease-in-out infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 16px #ffd34a) brightness(1.25)}}#bag{right:10px;top:calc(190px + env(safe-area-inset-top));width:60px;height:60px}
+#ult .fill{position:absolute;inset:9%;border-radius:50%;background:linear-gradient(0deg,rgba(255,200,60,.62) var(--h,0%),transparent 0);pointer-events:none}#ult::after{content:"";position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,211,74,0) 60%,rgba(255,211,74,.85) 69%,rgba(255,211,74,0) 100%);opacity:0;pointer-events:none}#ult.ready::after{opacity:.3;animation:glow .6s ease-in-out infinite alternate}@keyframes glow{to{opacity:1}}#bag{right:10px;top:calc(190px + env(safe-area-inset-top));width:60px;height:60px}
 #panel.ui{background:rgba(8,3,18,.55)}#pc{width:min(420px,100%);max-height:88vh;overflow:auto;padding:4px 2px 2px;border:solid transparent;border-width:44px 30px 32px;border-image:url(g3-u-panel.webp) 96 88 80 fill/38px 36px 33px stretch;filter:none;scrollbar-width:none}#pc::-webkit-scrollbar{display:none}#pc::after{display:none}#pc h2{display:flex;align-items:center;gap:8px;text-align:left;font-size:17px}#pc h2>img.em:first-child{flex:none;width:60px;height:60px;margin:0}#pc h2>span{font-size:13.5px!important;white-space:nowrap;color:#ffd58a!important}
 #pc button,#start .btns button{width:auto;margin:0}.btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1 1 0!important}.btns button.hide{display:none}.card button.green{filter:hue-rotate(78deg) saturate(.92)}.card button.green img.em{filter:hue-rotate(-78deg)}.card button.blue{background:url(g3-u-btn2L.webp) 0 0/auto 100% no-repeat,url(g3-u-btn2R.webp) 100% 0/auto 100% no-repeat,url(g3-u-btn2M.webp) 50% 0/calc(100% - 50px) 100% no-repeat;text-shadow:none}
 .list{display:flex;flex-direction:column;gap:6px;margin-top:10px}.it{display:flex;align-items:center;gap:8px;min-height:72px;padding:15px 12px 17px 15px;background:url(g3-u-btn2L.webp) 0 0/auto 100% no-repeat,url(g3-u-btn2R.webp) 100% 0/auto 100% no-repeat,url(g3-u-btn2M.webp) 50% 0/calc(100% - 80px) 100% no-repeat}.it.eq{filter:brightness(1.25) saturate(1.1)}.it .e{flex:none;width:46px;display:grid;place-items:center}.it .e img.em{width:46px;height:46px;margin:0}.it .n{flex:1;text-align:left;font:700 12.5px/1.2 Unbounded,sans-serif;letter-spacing:-.03em}.it .n small{display:block;margin-top:2px;font:500 12px/1.25 Onest,sans-serif;letter-spacing:0;color:#dccfe8}#pc .it button{flex:none;min-height:42px;padding:0 14px 2px;background-size:auto 100%,auto 100%,calc(100% - 50px) 100%;font-size:12.5px;white-space:nowrap}
@@ -75,15 +75,15 @@
 </div>
 <div id="panel" class="ui hide"><div class="card" id="pc"></div></div>
 
-<script src="g3-emo.js?v=211"></script>
-<script src="g3-play.js?v=211"></script>
+<script src="g3-emo.js?v=212"></script>
+<script src="g3-play.js?v=212"></script>
 <script>Object.assign(EMO, {"\ue000": "stick", "\ue001": "wsword", "\ue002": "isword", "\ue003": "bone", "\ue004": "fsword", "\ue005": "shirt", "\ue006": "leather", "\ue007": "iron", "\ue008": "royal", "\ue009": "fur", "\ue00a": "magma", "\ue00b": "voida", "\ue00c": "crown", "\ue00d": "frost", "\ue00e": "lava", "\ue00f": "shadow", "\ue010": "legend", "\ue011": "cloudA", "\ue012": "thunderA", "\ue013": "galaxyA", "\ue014": "storm", "\ue015": "star", "\ue016": "galaxy", "\ue017": "gummyA", "\ue018": "chocoA", "\ue019": "royalC", "\ue01a": "lollis", "\ue01b": "chocoh", "\ue01c": "sweetl", "\ue01d": "sugar", "\ue01e": "cocoa", "\ue01f": "sprink", "\ue020": "ustone", "\ue021": "cloudp", "\ue022": "bolt", "\ue023": "stard", "\ue024": "ice", "\ue025": "ember", "\ue026": "soul", "\ue027": "goo", "\ue028": "cap", "\ue029": "fang", "\ue02a": "bonep", "\ue02b": "wing", "\ud83e\uddd9": "r_elder", "\ud83e\udded": "r_wander", "\ud83d\udd2d": "r_star", "\ud83e\uddc1": "r_baker", "\ud83c\udfa9": "r_merchant", "\u2692": "r_smith", "\ud83d\udc8e": "r_jewel", "\ud83e\udd4a": "r_arena", "\ud83c\udf6a": "r_cookie", "\ud83c\udf6c": "r_confect", "\ud83c\udf0c": "galaxyG"});</script>
-<script src="g3-three.min.js?v=211"></script>
-<script src="g3-gltf.js?v=211"></script>
-<script src="g3-perf.js?v=211"></script>
-<script src="g3-packs.js?v=211"></script>
-<script src="g3-kit.js?v=211"></script>
-<script src="g3-rpg3d.js?v=211"></script>
+<script src="g3-three.min.js?v=212"></script>
+<script src="g3-gltf.js?v=212"></script>
+<script src="g3-perf.js?v=212"></script>
+<script src="g3-packs.js?v=212"></script>
+<script src="g3-kit.js?v=212"></script>
+<script src="g3-rpg3d.js?v=212"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html?v=20261210';
@@ -168,11 +168,22 @@ const ITEMS = {
   wing:   { n:'Bat wing',        e:'🪽', t:'m', price:10 },
 };
 Object.keys(ITEMS).forEach((k, i) => ITEMS[k].e = String.fromCharCode(0xE000 + i));
-const SHOP1 = ['wsword','leather','isword','iron','fsword'];
+const SHOP1 = ['shirt','wsword','leather','isword','iron','fsword'];
 const SHOP2 = ['fur','frost','magma','lava','voida','shadow'];
 const SHOP3 = ['cloudA','storm','thunderA','star'];
 const SHOP4 = ['gummyA','lollis','chocoA','chocoh'];
 const POTION = { n:'Health potion', e:'🧪', price:15 };
+/* расходные товары у каждого торговца: цена части товаров растёт с миром */
+const WK = () => [1, 5, 30, 200][P.world - 1] || 1, MIN = f => Math.max(1, Math.ceil(f/3600));
+const GOODS = {
+  pot10: { e:'🧪', n:'Potion pack ×10', d:() => `ten potions, 10% cheaper. You have: ${P.pot}`, price:() => 135, ok:() => true, f:() => { P.pot += 10; } },
+  heal:  { e:'🍡', n:'Hearty dango', d:() => 'restores all health right now', price:() => 10 + P.lvl*3, ok:() => P.hp < stats().maxHp, f:() => { P.hp = stats().maxHp; } },
+  rage:  { e:'⚡', n:'Rage tonic', d:() => P.lvl >= 15 ? 'fills the superpower bar at once' : 'opens at level 15', price:() => 150*WK(), ok:() => P.lvl >= 15 && (P.rage||0) < 100 && !P.ult, f:() => { P.rage = 100; } },
+  luck:  { e:'🍀', n:'Lucky clover', d:() => P.luck > 0 ? `double loot is active: ${MIN(P.luck)} min left` : 'double loot from monsters for 5 minutes', price:() => 200*WK(), ok:() => !(P.luck > 0), f:() => { P.luck = 18000; } },
+  guard: { e:'🛡', n:'Guard charm', d:() => P.guard > 0 ? `protection is active: ${MIN(P.guard)} min left` : '30% less damage taken for 5 minutes', price:() => 250*WK(), ok:() => !(P.guard > 0), f:() => { P.guard = 18000; } },
+  scroll:{ e:'📜', n:'Scroll of wisdom', d:() => '+20% of the XP for your next level', price:() => Math.round(30*P.lvl*(1 + P.lvl/10)), ok:() => true, f:() => { addXp(Math.round(xpNeed(P.lvl)*.2)); } },
+  stone: { e:'💠', n:'Upgrade stone', d:() => `for upgrades past +5. You have: ${P.inv.ustone||0}`, price:() => 6000, ok:() => true, f:() => { addItem('ustone'); } },
+};
 
 // ---------- монстры ----------
 const MON = {
@@ -428,7 +439,10 @@ function genWorld4(){
   spawnMon('gummyk', CX-12+.5, CY+.5); spawnMon('kraken', CX+22+.5, CY+3+.5); spawnMon('bitter', CX+.5, CY-32+.5);
 }
 // сложность: монстры крепче, бьют сильнее, быстрее и чаще
-const DL = { easy: { hp:1.25, atk:1.15, sp:1.05, aggro:1.1, rate:1.1, boss:1.15, xp:.85, g:.8, dr:.85 }, normal: { hp:1.8, atk:1.6, sp:1.2, aggro:1.35, rate:1.3, boss:1.35, xp:1, g:1, dr:1 }, hard: { hp:2.4, atk:2, sp:1.3, aggro:1.6, rate:1.5, boss:1.6, xp:1.3, g:1.5, dr:1.4 } };
+/* сложность: hp/atk — здоровье и урон монстров, sp — их скорость, aggro — с какого расстояния замечают, rate — как часто бьют, boss — темп боссов; xp/g/dr — опыт, золото и добыча */
+const DL = { easy:   { hp:1,   atk:.9,  sp:1,   aggro:1,    rate:1,   boss:1,    xp:.8,  g:.7,  dr:.8 },
+             normal: { hp:1.8, atk:1.6, sp:1.2, aggro:1.35, rate:1.3, boss:1.35, xp:1,   g:1,   dr:1 },
+             hard:   { hp:3.2, atk:2.6, sp:1.4, aggro:1.8,  rate:1.7, boss:1.8,  xp:1.5, g:1.8, dr:1.5 } };
 const DIFF = { ...DL.normal }, DO = ['easy','normal','hard']; let DF = 'normal';
 function setDiff(d){ DF = d; Object.assign(DIFF, DL[d]); }
 // в таблицу лидеров уровень идёт по самой лёгкой сложности, на которой играли этим героем; проба финала (Test mode) не считается
@@ -548,7 +562,7 @@ function killMon(m, byPlayer){
   const M = MON[m.type]; sfx.kill(); if (M.boss){ P.bk = P.bk || {}; P.bk[m.type] = 1; }
   const xp = Math.round(M.xp * (1 + (m.lvl - LVLR[m.type][0])*.3) * (m.lvl < P.lvl - 4 ? .3 : 1) * (m.arena ? .35 : 1) * DIFF.xp); addXp(xp); float(m.x, m.y - 1, `+${xp} XP`, '#7fe8ff');
   const g = Math.max(1, Math.round(Math.floor(rnd(M.g[0], M.g[1]+1))*DIFF.g)); for (let i=0;i<Math.min(g, 6);i++) drops.push({ k:'gold', v: Math.ceil(g/Math.min(g,6)), x: m.x + rnd(-.4,.4), y: m.y + rnd(-.4,.4), t:0 });
-  for (const [id, ch] of M.drops) if (Math.random() < ch*DIFF.dr) drops.push({ k:id, x: m.x + rnd(-.3,.3), y: m.y + rnd(-.3,.3), t:0 });
+  for (const [id, ch] of M.drops) if (Math.random() < ch*DIFF.dr*(P.luck > 0 ? 2 : 1)) drops.push({ k:id, x: m.x + rnd(-.3,.3), y: m.y + rnd(-.3,.3), t:0 });
   if (Math.random() < .08) drops.push({ k:'potion', x: m.x, y: m.y, t:0 });
   const q = QUESTS[P.q]; if (q && q.t === 'kill' && q.m.includes(m.type)){ P.qp++; if (P.qp === q.n){ sfx.quest(); toast(`📜 Quest complete! Go to ${GIVER_NAME[giverOf(P.q)]}`); } }
   if (P.hunt && P.hunt.m.includes(m.type)){ P.hunt.k++; if (P.hunt.k === P.hunt.n){ sfx.quest(); toast('🏹 Hunt complete! Turn it in to whoever gave it'); } }
@@ -560,7 +574,7 @@ function killMon(m, byPlayer){
 function hurtPlayer(raw, from){
   if (P.inv_t > 0 || P.dead || P.ult > 0) return;
   if (P.lvl >= 15) P.rage = Math.min(100, (P.rage||0) + 4);
-  const d = dmgCalc(raw, stats().def); P.hp -= d; P.inv_t = 22; sfx.hurt(); haptic('light');
+  const d = Math.max(1, Math.round(dmgCalc(raw, stats().def)*(P.guard > 0 ? .7 : 1))); P.hp -= d; P.inv_t = 22; sfx.hurt(); haptic('light');
   float(P.x, P.y - .6, '-' + d, '#ff6b81');
   if (from){ const dx = P.x - from.x, dy = P.y - from.y, dl = Math.hypot(dx,dy)||1; moveEnt(P, dx/dl*.25, dy/dl*.25); }
   if (P.hp <= 0){ if ((P.streak||1) > 1) chat('', `💔 Bonus level ${P.streak} lost — build it up again from 1`, true); P.streak = 1;
@@ -777,6 +791,7 @@ function openShop(tab){
   const buy = SHOP.map(id => { const it = ITEMS[id];
     return `<div class="it"><div class="e">${it.e}</div><div class="n">${it.n}<small>${it.t==='w' ? 'attack +'+it.atk : 'defense +'+it.def+', health +'+it.hp}</small></div><button ${P.gold < it.price ? 'disabled' : ''} onclick="window.__buy('${id}')">${it.price} 🪙</button></div>`; }).join('');
   const pot = `<div class="it"><div class="e">🧪</div><div class="n">Health potion<small>heals 35% health. You have: ${P.pot}</small></div><button ${P.gold < POTION.price ? 'disabled' : ''} onclick="window.__buy('potion')">${POTION.price} 🪙</button></div>`;
+  const goods = Object.keys(GOODS).map(id => { const g = GOODS[id], pr = g.price(); return `<div class="it"><div class="e">${g.e}</div><div class="n">${g.n}<small>${g.d()}</small></div><button ${P.gold < pr || !g.ok() ? 'disabled' : ''} onclick="window.__buy('${id}')">${pr} 🪙</button></div>`; }).join('');
   const sell = Object.keys(P.inv).filter(id => P.inv[id] > 0).map(id => { const it = ITEMS[id], pr = it.t === 'm' ? it.price : Math.floor(it.price/2);
     return `<div class="it"><div class="e">${it.e}</div><div class="n">${it.n} ×${P.inv[id]}</div><button class="blue" onclick="window.__sell('${id}')">+${pr} 🪙</button></div>`; }).join('') || '<p>Nothing to sell. Equipped items can’t be sold.</p>';
   const stones = P.inv.ustone || 0;
@@ -788,7 +803,7 @@ function openShop(tab){
   const shopName = P.world === 4 ? '🍬 Confectioner' : P.world === 3 ? '💎 Jeweler' : P.world === 2 ? '⚒️ Blacksmith' : '🎩 Merchant';
   openPanel(`<h2>${shopName} <span style="margin-left:auto;color:#f0a020">🪙 ${P.gold}</span></h2>
     <div class="tabs"><button class="${tab==='buy'?'':'off'}" onclick="window.__shop('buy')">Buy</button><button class="${tab==='up'?'':'off'}" onclick="window.__shop('up')">Upgrade ⬆</button><button class="${tab==='sell'?'':'off'}" onclick="window.__shop('sell')">Sell</button></div>
-    <div class="list">${tab === 'buy' ? pot + buy : tab === 'up' ? upInfo + up : sell}</div><div class="btns"><button class="alt" onclick="window.__cp()">Close</button></div>`);
+    <div class="list">${tab === 'buy' ? pot + goods + buy : tab === 'up' ? upInfo + up : sell}</div><div class="btns"><button class="alt" onclick="window.__cp()">Close</button></div>`);
 }
 window.__shop = openShop;
 window.__upgrade = sl => { const id = P.eq[sl]; if (!id) return; if (!P.upg) P.upg = {}; const u = upg(id), c = upCost(id, u);
@@ -797,6 +812,7 @@ window.__upgrade = sl => { const id = P.eq[sl]; if (!id) return; if (!P.upg) P.u
   seq([523,784,1047,1568],.06,'square',.06); haptic('win'); burst(P.x, P.y, '#7fe8ff', 30, .16); toast(`⬆ ${ITEMS[id].e} ${nameOf(id)}!`, 1500);
   updHud(); save(); openShop('up'); };
 window.__buy = id => { if (id === 'potion'){ if (P.gold < POTION.price) return; P.gold -= POTION.price; P.pot++; }
+  else if (GOODS[id]){ const g = GOODS[id], pr = g.price(); if (P.gold < pr || !g.ok()) return; P.gold -= pr; g.f(); toast(`${g.e} ${g.n}!`); save(); }
   else { const it = ITEMS[id]; if (P.gold < it.price) return; P.gold -= it.price; addItem(id); toast(`${it.e} ${it.n} is in your bag 🎒`); }
   sfx.coin(); haptic('med'); updHud(); openShop('buy'); };
 window.__sell = id => { const it = ITEMS[id]; if (!P.inv[id]) return; P.inv[id]--; P.gold += it.t === 'm' ? it.price : Math.floor(it.price/2); sfx.coin(); updHud(); openShop('sell'); };
@@ -821,6 +837,7 @@ window.__unequip = slot => { if (!P.eq[slot]) return; addItem(P.eq[slot]); P.eq[
 const input = { x:0, y:0, atk:false };
 function update(dt){
   if (paused) return;
+  if (P.luck > 0) P.luck -= dt; if (P.guard > 0) P.guard -= dt;
   const S = stats();
   if (P.dead > 0){ P.dead -= dt; if (P.dead <= 0){ spawnPlayer(); P.hp = S.maxHp; updHud(); toast(P.world === 4 ? 'Moti is back at the bakery ✨' : P.world === 3 ? 'Moti is back at the observatory ✨' : P.world === 2 ? 'Moti is back at the camp ✨' : 'Moti is back in the village ✨'); } }
   else {
@@ -1350,8 +1367,8 @@ function draw(){
 }
 
 // ---------- цикл ----------
-let last = performance.now();
-function loop(now){ perfTick(now-last); const dt = Math.min(2, (now-last)/16.67); last = now; t += dt; frDt = dt; update(dt); draw(); requestAnimationFrame(loop); }
+const startEl = $('start'), hidden3d = () => !startEl.classList.contains('hide') || Moti.isOpen();
+function loop(now){ const dt = MQ.step(now); t += dt; frDt = dt; update(dt); if (!MQ.covered(hidden3d())) draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
 // ---------- управление ----------
@@ -1425,11 +1442,15 @@ function deliverBoosts(){
   if ((c = n('rpg_pot')))   { P.pot += 5*c; got.push(`🧪×${5*c}`); }
   if ((c = n('rpg_gold')))  { P.gold += 200*c; got.push(`🪙${200*c}`); }
   if ((c = n('rpg_sword'))) { addItem('isword', c); got.push(`⚔️ Iron sword${c > 1 ? ' ×'+c : ''}`); }
-  const xp = n('rpg_xp');
+  if ((c = n('rpg_pot20'))) { P.pot += 20*c; got.push(`🧪×${20*c}`); }
+  if ((c = n('rpg_gold2'))) { P.gold += 1500*c; got.push(`💰${1500*c}`); }
+  if ((c = n('rpg_armor'))) { addItem('iron', c); got.push(`🛡️ Iron armor${c > 1 ? ' ×'+c : ''}`); }
+  if ((c = n('rpg_stone'))) { addItem('ustone', 3*c); got.push(`💠×${3*c}`); }
+  const xp = n('rpg_xp') * 300 + n('rpg_xp2') * 2000;
   try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){}
-  if (xp) got.push(`⭐${300*xp} XP`);
+  if (xp) got.push(`⭐${xp} XP`);
   if (!got.length) return;
-  setTimeout(()=>{ sfx.quest(); haptic('win'); if (xp) addXp(300*xp); updHud(); save();
+  setTimeout(()=>{ sfx.quest(); haptic('win'); if (xp) addXp(xp); updHud(); save();
     openPanel(`<h2>🎰 A parcel from Moti Game: Bonus Casino!</h2><p>You received:</p><div class="list">${got.map(g => `<div class="it"><div class="n" style="font-size:16px">${g}</div></div>`).join('')}</div><p>Equip gear in your bag 🎒</p><div class="btns"><button class="green" onclick="window.__cp()">Yay!</button></div>`); }, 900);
 }
 // секрет: 5 нажатий на Моти на стартовом экране

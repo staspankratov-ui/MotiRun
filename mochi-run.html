@@ -6,7 +6,7 @@
 <title>Moti Game: Run</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=211">
+<link rel="stylesheet" href="g3-ui.css?v=212">
 <style>#start.ui::before{background-image:url(g3-a-crun.webp)}.blocks{display:flex;gap:16px;justify-content:center;margin-top:14px}.qb{width:118px;height:118px;border-radius:26px;background:url(g3-i-r_bq.webp) center/100% 100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));position:relative;display:grid;place-items:center;cursor:pointer;font:800 60px Unbounded,sans-serif;color:#fff;text-shadow:0 3px 0 #8a3a00}.qb .ic img.em{width:84px;height:84px;margin:0;vertical-align:middle}.qb:active{transform:scale(.96)}.qb.good{background-image:url(g3-i-r_bused.webp);box-shadow:0 0 34px 8px rgba(255,200,80,.6)}.qb.bad{background-image:url(g3-i-r_bused.webp);box-shadow:0 0 30px 6px rgba(255,70,80,.5),inset 0 0 50px rgba(255,60,70,.6)}.qb:not(.good):not(.bad){color:transparent;text-shadow:none}.qb.dim{opacity:.55;transform:scale(.9)}.qb .lbl{position:absolute;bottom:-42px;left:-10px;right:-10px;font:400 12.5px/1.2 Onest,sans-serif;color:#cfc3da;text-shadow:none}@keyframes bmp{0%,100%{transform:none}40%{transform:translateY(-16px)}}.qb.hit{animation:bmp .25s}#bResult{min-height:40px;margin-top:48px;font:700 16px/1.25 Unbounded,sans-serif}
 #fx{position:fixed;z-index:3;top:calc(64px + env(safe-area-inset-top));left:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}#fx>*{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px 5px 7px;border-radius:15px;background:rgba(14,9,24,.72);border:1px solid var(--ln);font:700 14px Unbounded,sans-serif}#fx i{position:absolute;left:0;bottom:0;height:3px;background:var(--or2)}#fx .badfx,#fx .bad{border-color:rgba(255,90,110,.7)}</style>
 </head>
@@ -74,14 +74,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=211"></script>
-<script src="g3-play.js?v=211"></script>
-<script src="g3-three.min.js?v=211"></script>
-<script src="g3-gltf.js?v=211"></script>
-<script src="g3-perf.js?v=211"></script>
-<script src="g3-packs.js?v=211"></script>
-<script src="g3-kit.js?v=211"></script>
-<script src="g3-run3d.js?v=211"></script>
+<script src="g3-emo.js?v=212"></script>
+<script src="g3-play.js?v=212"></script>
+<script src="g3-three.min.js?v=212"></script>
+<script src="g3-gltf.js?v=212"></script>
+<script src="g3-perf.js?v=212"></script>
+<script src="g3-packs.js?v=212"></script>
+<script src="g3-kit.js?v=212"></script>
+<script src="g3-run3d.js?v=212"></script>
 <script>
 (() => {
 const tg = window.Telegram && Telegram.WebApp;
@@ -113,7 +113,11 @@ addEventListener('resize', resize); resize();
 MQ.start('run', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); resize(); });
 
 // сложность: Normal = прежние правила
-const DL = { easy: { lives:4, es:.8, en:.65, tn:-1, q:.36 }, normal: { lives:3, es:1, en:1, tn:0, q:.42 }, hard: { lives:2, es:1.25, en:1.4, tn:1, q:.56 } };
+/* сложность: lives — жизни, es — скорость врагов, en — сколько врагов, x2 — шанс второго врага рядом, tn — насколько раньше появляются шипы и прыгуны,
+   len — длина уровня, pit — ямы (−1 только узкие, 1 широкие с первого уровня), q — шанс бонуса из блока, bad — доля вредных бонусов */
+const DL = { easy:   { lives:5, es:.7,  en:.65, x2:0,   tn:-2, len:.8,   pit:-1, q:.5,  bad:.5 },
+             normal: { lives:3, es:1,   en:1,   x2:0,   tn:0,  len:1,    pit:0,  q:.42, bad:1 },
+             hard:   { lives:2, es:1.45,en:1.7, x2:.45, tn:2,  len:1.25, pit:1,  q:.3,  bad:2 } };
 let DF = Moti.diff('run'), DV = DL[DF];
 function setDiff(d){ if (state !== 'menu' && state !== 'over') return false; DF = d; DV = DL[d]; best = store.get(); $('bestStart').textContent = best; }
 const store = { get(){ return Moti.best('run', DF); }, set(v){ Moti.best('run', DF, v); } };
@@ -147,15 +151,15 @@ const PW = {
   slow:  { e:'🐌', n:'Oops! Moti is slow', d:360, good:0, w:2 },
   tiny:  { e:'🔹', n:'Oops! Mini Moti',      d:540, good:0, w:2 },
 };
-function randPw(){ const ks = Object.keys(PW).filter(k => !(k==='grow' && p.big)); const tot = ks.reduce((s,k)=>s+PW[k].w,0);
-  let r = Math.random()*tot; for (const k of ks){ r -= PW[k].w; if (r <= 0) return k; } return 'star'; }
+function randPw(){ const ks = Object.keys(PW).filter(k => !(k==='grow' && p.big)), wt = k => PW[k].w*(PW[k].good ? 1 : DV.bad); const tot = ks.reduce((s,k)=>s+wt(k),0);
+  let r = Math.random()*tot; for (const k of ks){ r -= wt(k); if (r <= 0) return k; } return 'star'; }
 
 // ---------- генератор уровней ----------
 let grid, LW, enemies, flagX, bumps, pops, parts, items, fireballs, firstQ;
 function genLevel(n){
   let seed = n*7919 + 13; const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
   const ri = (a,b) => a + Math.floor(rnd()*(b-a+1));
-  const len = 70 + n*25, MAXW = len + 40;
+  const len = Math.round((70 + n*25)*DV.len), MAXW = len + 40;
   grid = Array.from({length:ROWS}, () => Array(MAXW).fill(' '));
   enemies = [];
   const ground = x => { grid[10][x] = '#'; grid[11][x] = '#'; };
@@ -172,9 +176,10 @@ function genLevel(n){
       const w = ri(6,10); for (let i=0;i<w;i++) ground(x+i);
       for (let i=2;i<5;i++) grid[8][x+i] = 'o';
       if (rnd() < (.45 + n*.08)*DV.en) enemy(x+w-2);
+      if (DV.x2 && rnd() < DV.x2) enemy(x+w-4);
       x += w;
     } else if (type === 1){                // яма
-      const w = ri(2, n < 3 ? 2 : 3);
+      const w = ri(2, DV.pit < 0 ? 2 : (n < 3 && !DV.pit) ? 2 : 3);
       for (let i=0;i<w;i++) grid[7][x+i] = 'o';
       x += w; for (let i=0;i<3;i++) ground(x+i); x += 3;
     } else if (type === 2 || type === 6){  // блоки ? и кирпичи
@@ -183,6 +188,7 @@ function genLevel(n){
       for (let i=0;i<pat.length;i++) grid[7][bx+i] = pat[i];
       if (rnd() < .5) grid[3][bx+1] = '?';
       if (rnd() < .6*DV.en) enemy(x+w-2);
+      if (DV.x2 && rnd() < DV.x2*.7) enemy(x+1);
       x += w;
     } else if (type === 3){                // лестница
       const h = ri(2, n < 2 ? 3 : 4);
@@ -220,10 +226,11 @@ function startLevel(){ genLevel(lvl); p = newPlayer(); setSize(curSize()); cam =
   ['start','clear','over'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide'); if (isTouch) $('pad').classList.remove('hide');
   toast('Level ' + lvl); }
 function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
-let runCoins = 0;
+let runCoins = 0, coinK = 1;
 function newGame(){ DF = Moti.begin('run'); DV = DL[DF]; best = store.get(); runCoins = 0; lvl = 1; lives = DV.lives; buns = 0; score = 0; fx = {}; big = false; pend = {};
   const used = takeBoosts();
   if (used.run_big) big = true; if (used.run_life) lives++; if (used.run_star) fx.star = PW.star.d; if (used.run_fire) fx.fire = PW.fire.d;
+  if (used.run_dbl) fx.dbl = PW.dbl.d; if (used.run_magnet) fx.magnet = PW.magnet.d; if (used.run_clock) fx.clock = PW.clock.d; coinK = used.run_coins ? 1.5 : 1;
   startLevel(); renderBoosts(); const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt), 1300); }
 function updHud(){ $('hLives').textContent = lives > 5 ? '❤x'+lives : '❤'.repeat(Math.max(0,lives)) + (lives < DV.lives ? '🤍'.repeat(DV.lives-lives) : ''); $('hBuns').textContent = buns; $('hLvl').textContent = lvl; }
 let toastT; function toast(s, good=true){ const e=$('toast'); e.textContent=s; e.style.color = good ? '' : '#ff9aa8'; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>e.style.opacity=0,1200); }
@@ -280,8 +287,8 @@ function gameOver(){
 }
 function levelClear(){
   state = 'clear'; sfx.win(); haptic('win'); score += 100 + lvl*50;
-  { const rw = Moti.coins(40*lvl, DF); addCoins(rw); runCoins += rw; let ex = ''; if (lvl % 3 === 0){ lives++; updHud(); ex = ' and +1 ❤️'; }
-    $('cReward').textContent = `🎁 Reward for level ${lvl}: +${rw} 🪙${ex} · next one: +${Moti.coins(40*(lvl+1), DF)} 🪙`; }
+  { const rw = Math.round(Moti.coins(40*lvl, DF)*coinK); addCoins(rw); runCoins += rw; let ex = ''; if (lvl % 3 === 0){ lives++; updHud(); ex = ' and +1 ❤️'; }
+    $('cReward').textContent = `🎁 Reward for level ${lvl}: +${rw} 🪙${ex} · next one: +${Math.round(Moti.coins(40*(lvl+1), DF)*coinK)} 🪙`; }
   $('pad').classList.add('hide');
   setTimeout(()=>{ $('cLvl').textContent = lvl; $('cBuns').textContent = lvlBuns; $('cScore').textContent = score; startBonus(); $('clear').classList.remove('hide'); }, 900);
 }
@@ -579,12 +586,12 @@ function draw(){
 }
 
 // ---------- цикл ----------
-let last = performance.now();
-function loop(now){ perfTick(now-last); const dt = Math.min(2, (now-last)/16.67); last = now; t += dt; frDt = dt; update(dt); draw(); requestAnimationFrame(loop); }
+const startEl = $('start'), hidden3d = () => !startEl.classList.contains('hide') || Moti.isOpen();
+function loop(now){ const dt = MQ.step(now); t += dt; frDt = dt; update(dt); if (!MQ.covered(hidden3d())) draw(); requestAnimationFrame(loop); }
 genLevel(1); p = newPlayer(); requestAnimationFrame(loop);
 
 // ---------- бонусы из Moti Game: Bonus Casino ----------
-const MYB = {"run_big": {"e": "🍡", "n": "Start big", "d": "Start as Big Moti", "p": 150}, "run_life": {"e": "❤️", "n": "+1 life", "d": "One more life from the start", "p": 200}, "run_star": {"e": "⭐", "n": "Starting star", "d": "8 seconds of invincibility", "p": 250}, "run_fire": {"e": "🔥", "n": "Starting fire", "d": "10 seconds of fireballs", "p": 300}};
+const MYB = {"run_big": {"e": "🍡", "n": "Start big", "d": "Start as Big Moti", "p": 150}, "run_life": {"e": "❤️", "n": "+1 life", "d": "One more life from the start", "p": 200}, "run_star": {"e": "⭐", "n": "Starting star", "d": "8 seconds of invincibility", "p": 250}, "run_fire": {"e": "🔥", "n": "Starting fire", "d": "10 seconds of fireballs", "p": 300}, "run_magnet": {"e": "🧲", "n": "Bun magnet", "d": "Pulls buns to Moti for the first 12 seconds", "p": 150}, "run_dbl": {"e": "🪶", "n": "Double jump", "d": "12 seconds of double jump from the start", "p": 180}, "run_clock": {"e": "⏱️", "n": "Slow enemies", "d": "Enemies are slowed for the first 9 seconds", "p": 220}, "run_coins": {"e": "🎁", "n": "Coin bonus", "d": "+50% coins for every level in this run", "p": 300}};
 function getBoosts(){ try{ return JSON.parse(localStorage.getItem('mochi_boosts')) || {}; }catch(e){ return {}; } }
 function setBoosts(b){ try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){} }
 const boostOff = {};

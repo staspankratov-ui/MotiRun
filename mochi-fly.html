@@ -6,10 +6,10 @@
 <title>Moti Game: Fly</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="g3-ui.css?v=211">
+<link rel="stylesheet" href="g3-ui.css?v=212">
 <style>#start.ui::before{background-image:url(g3-a-cfly.webp)}#hud{display:block;left:0;right:0;text-align:center;font:800 62px/1 Unbounded,sans-serif;letter-spacing:-.06em;transition:transform .1s;text-shadow:0 3px 24px rgba(10,6,20,.8),0 1px 3px rgba(10,6,20,.8)}#combo{position:fixed;top:calc(84px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:700 17px Unbounded,sans-serif;color:#ffb066;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3;text-shadow:0 1px 10px #0a0614}
 #fx{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:none;z-index:3}.fx{position:relative;overflow:hidden;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 11px 5px 8px;border-radius:16px;background:rgba(14,9,24,.74);border:1px solid rgba(120,208,255,.5);font:700 15px Unbounded,sans-serif}.fx img.em{width:28px;height:28px;margin:0}.fx i{position:absolute;left:0;bottom:0;height:3px;background:#78d0ff}.fx.bad{border-color:rgba(255,90,110,.7)}#toast.bad{color:#ff9aa8}
-#veil{position:fixed;inset:0;pointer-events:none;z-index:2;transition:box-shadow .5s}#veil.slow{box-shadow:inset 0 0 120px 20px rgba(70,160,255,.35)}#veil.hot{box-shadow:inset 0 0 120px 20px rgba(255,60,20,.38)}body:has(#over:not(.hide)) #combo{opacity:0!important}
+#veil{position:fixed;inset:0;pointer-events:none;z-index:2}#veil::before,#veil::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s}#veil::before{background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(70,160,255,0) 58%,rgba(70,160,255,.4))}#veil::after{background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(255,60,20,0) 58%,rgba(255,60,20,.44))}#veil.slow::before,#veil.hot::after{opacity:1}#hud{will-change:transform}body:has(#over:not(.hide)) #combo{opacity:0!important}
 </style>
 </head>
 <body>
@@ -57,14 +57,14 @@
   </div>
 </div>
 
-<script src="g3-emo.js?v=211"></script>
-<script src="g3-play.js?v=211"></script>
-<script src="g3-three.min.js?v=211"></script>
-<script src="g3-gltf.js?v=211"></script>
-<script src="g3-perf.js?v=211"></script>
-<script src="g3-packs.js?v=211"></script>
-<script src="g3-kit.js?v=211"></script>
-<script src="g3-fly3d.js?v=211"></script>
+<script src="g3-emo.js?v=212"></script>
+<script src="g3-play.js?v=212"></script>
+<script src="g3-three.min.js?v=212"></script>
+<script src="g3-gltf.js?v=212"></script>
+<script src="g3-perf.js?v=212"></script>
+<script src="g3-packs.js?v=212"></script>
+<script src="g3-kit.js?v=212"></script>
+<script src="g3-fly3d.js?v=212"></script>
 <script>
 (() => {
 const MENU_URL = 'index.html';
@@ -98,7 +98,11 @@ MQ.start('fly', (d, q) => { dprCap = d; if (G3 && G3.quality) G3.quality(q); res
 if(!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 
 // сложность: Normal = прежние правила
-const DL = { easy: { gap:1.18, sp:.88, it:.16, mv:26, sh:6 }, normal: { gap:1, sp:1, it:.22, mv:15, sh:5 }, hard: { gap:.88, sp:1.14, it:.32, mv:6, sh:4 } };
+/* сложность: gap — ширина прохода, sp — скорость, acc/cap — разгон с очками, mv — с какого счёта ворота двигаются, wa — размах их движения,
+   it — как часто бонусы, bad — доля вредных бонусов, sh — раз во сколько этапов дарится щит (0 — никогда) */
+const DL = { easy:   { gap:1.32, sp:.78, acc:.03,  cap:2.5, it:.26, mv:45, wa:.6,  bad:.5,  sh:3 },
+             normal: { gap:1,    sp:1,   acc:.05,  cap:4,   it:.22, mv:15, wa:1,   bad:1,   sh:5 },
+             hard:   { gap:.78,  sp:1.3, acc:.075, cap:5.5, it:.2,  mv:0,  wa:2.4, bad:1.8, sh:0 } };
 let DF = Moti.diff('fly'), DV = DL[DF];
 function setDiff(d){ if (state !== 'menu' && state !== 'dead') return false; DF = d; DV = DL[d]; best = store.get(); $('bestStart').textContent = best; }
 const store = { get(){ return Moti.best('fly', DF); }, set(v){ Moti.best('fly', DF, v); } };
@@ -129,7 +133,7 @@ const PW = {
   cake:  { e:'🍰', n:'Too much cake!',  d:300, good:0, w:2 },
 };
 const PW_KEYS = Object.keys(PW);
-function randPw(){ const tot = PW_KEYS.reduce((s,k)=>s+PW[k].w,0); let r = Math.random()*tot; for (const k of PW_KEYS){ r -= PW[k].w; if (r <= 0) return k; } return 'shield'; }
+function randPw(){ const wt = k => PW[k].w*(PW[k].good ? 1 : DV.bad), tot = PW_KEYS.reduce((s,k)=>s+wt(k),0); let r = Math.random()*tot; for (const k of PW_KEYS){ r -= wt(k); if (r <= 0) return k; } return 'shield'; }
 
 // ---------- темы (день → закат → ночь → рассвет) ----------
 const THEMES = [ {a:[255,214,228], b:[255,233,214], g:[159,214,122]},
@@ -156,10 +160,10 @@ let toastT;
 function toast(s, good=true){ const e = $('toast'); e.textContent = s; e.className = good ? '' : 'bad'; e.style.opacity = 1; e.style.transform = 'scale(1.1)';
   setTimeout(()=>e.style.transform='scale(1)',120); clearTimeout(toastT); toastT = setTimeout(()=>e.style.opacity=0, 1100); }
 function addCoins(n){ try{ const v = localStorage.getItem('mochi_casino_bal'); localStorage.setItem('mochi_casino_bal', (v === null ? 1000 : +v) + n); }catch(e){} }
-let stage = 0, runCoins = 0;
+let stage = 0, runCoins = 0, coinK = 1;
 function addScore(n){ score += n * (fx.x2 > 0 ? 2 : 1);
-  while (Math.floor(score/10) > stage){ stage++; const rw = Moti.coins(15*stage, DF); addCoins(rw); runCoins += rw; let ex = '';
-    if (stage % DV.sh === 0){ shield = true; ex = ' + 🛡️'; renderFx(); }
+  while (Math.floor(score/10) > stage){ stage++; const rw = Math.round(Moti.coins(15*stage, DF)*coinK); addCoins(rw); runCoins += rw; let ex = '';
+    if (DV.sh && stage % DV.sh === 0){ shield = true; ex = ' + 🛡️'; renderFx(); }
     toast(`🎁 Stage ${stage} cleared! +${rw} 🪙${ex}`); sfx.good(); haptic('good'); burst(p.x, p.y, ['#ffc93c','#fff'], 24, 6); }
   $('hud').textContent = score; $('hud').style.transform='scale(1.25)'; setTimeout(()=>$('hud').style.transform='',100); }
 function burst(x, y, cols, n=14, sp=4){ for (let i=0;i<n;i++){ const a=Math.random()*6.28, s=Math.random()*sp+1; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:30,c:cols[i%cols.length],r:3+Math.random()*3}); } }
@@ -172,6 +176,7 @@ function flap(){
 function start(){ DF = Moti.begin('fly'); DV = DL[DF]; best = store.get(); reset(); stage = 0; runCoins = 0;
   const used = takeBoosts(); extraLife = 0;
   if (used.fly_shield) shield = true; if (used.fly_slow) fx.slow = 600; if (used.fly_x2) fx.x2 = 1200; if (used.fly_life) extraLife = 1;
+  if (used.fly_magnet) fx.magnet = 1200; if (used.fly_tiny) fx.tiny = 900; if (used.fly_clear) fx.clear = 480; coinK = used.fly_coins ? 1.5 : 1;
   const bt = boostToast(used); if (bt) setTimeout(()=>toast(bt), 300); renderFx(); renderBoosts();
   state='play'; $('start').classList.add('hide'); $('over').classList.add('hide'); $('hud').classList.remove('hide'); $('hud').textContent='0'; flap(); }
 
@@ -206,7 +211,7 @@ function die(){
 }
 
 // ---------- бонусы из Moti Game: Bonus Casino ----------
-const MYB = {"fly_shield": {"e": "🛡️", "n": "Starting shield", "d": "Blocks the first hit", "p": 150}, "fly_slow": {"e": "🐢", "n": "Slow start", "d": "Everything is slowed for the first 10 seconds", "p": 120}, "fly_x2": {"e": "💰", "n": "Points x2", "d": "Double points for the first 20 seconds", "p": 250}, "fly_life": {"e": "❤️", "n": "Second life", "d": "Revives Moti once after a hit", "p": 400}};
+const MYB = {"fly_shield": {"e": "🛡️", "n": "Starting shield", "d": "Blocks the first hit", "p": 150}, "fly_slow": {"e": "🐢", "n": "Slow start", "d": "Everything is slowed for the first 10 seconds", "p": 120}, "fly_x2": {"e": "💰", "n": "Points x2", "d": "Double points for the first 20 seconds", "p": 250}, "fly_life": {"e": "❤️", "n": "Second life", "d": "Revives Moti once after a hit", "p": 400}, "fly_magnet": {"e": "🧲", "n": "Bun magnet", "d": "Pulls buns to Moti for the first 20 seconds", "p": 180}, "fly_tiny": {"e": "🔹", "n": "Mini Moti", "d": "Start small for 15 seconds: easier to slip through", "p": 200}, "fly_clear": {"e": "🌈", "n": "Clear road", "d": "No gates for the first 8 seconds, only buns", "p": 220}, "fly_coins": {"e": "🎁", "n": "Coin bonus", "d": "+50% coins for every stage in this flight", "p": 300}};
 function getBoosts(){ try{ return JSON.parse(localStorage.getItem('mochi_boosts')) || {}; }catch(e){ return {}; } }
 function setBoosts(b){ try{ localStorage.setItem('mochi_boosts', JSON.stringify(b)); }catch(e){} }
 const boostOff = {};
@@ -335,12 +340,10 @@ function renderFx(){
 }
 
 // ---------- цикл ----------
-let last = performance.now();
+const startEl = $('start'), hidden3d = () => !startEl.classList.contains('hide') || Moti.isOpen();
 let frameDt = 1;
 function loop(now){
-  perfTick(now-last); let dt = Math.min(2, (now-last)/16.67); last = now;
-  // сглаживание: мелкие скачки времени кадра не дёргают картинку
-  for (const k of [.5, 1, 2]) if (Math.abs(dt - k) < k*.18){ dt = k; break; }
+  const dt = MQ.step(now), cover = MQ.covered(hidden3d());   // ровный шаг времени; под меню сцена почти не рисуется
   frameDt = dt; t += dt;
   const groundY = H - H*.06;
   const mult = (fx.slow > 0 ? .55 : 1) * (fx.pepper > 0 ? 1.45 : 1);
@@ -364,7 +367,7 @@ function loop(now){
   p.sq += (1-p.sq)*.18*dt;
 
   if (state === 'play'){
-    speed = (W*.0045 + 2 + Math.min(score*.05, 4))*DV.sp;
+    speed = (W*.0045 + 2 + Math.min(score*DV.acc, DV.cap))*DV.sp;
     for (const k in fx) if (fx[k] > 0){ fx[k] -= dt; if (fx[k] <= 0){ fx[k] = 0; if (k==='clear') timer = 30; } }
     if (inv > 0) inv -= dt;
     if ((fxTick += dt) > 12){ fxTick = 0; renderFx(); }
@@ -374,7 +377,7 @@ function loop(now){
 
     for (const pp of pipes){
       pp.x -= spd*dt;
-      if (pp.move) pp.top += Math.sin(t*.03 + pp.wob) * .6 * dt * mult;
+      if (pp.move) pp.top = Math.max(H*.06, Math.min(H*.88 - pp.gap, pp.top + Math.sin(t*.03 + pp.wob) * .6 * DV.wa * dt * mult));
       if (!pp.passed && pp.x + pp.w < p.x){ pp.passed = true; addScore(1); sfx.score(); }
       const hr = r*.78;
       for (const [ry, rh] of [[-1000, pp.top+1000],[pp.top+pp.gap, H]]){
@@ -403,7 +406,7 @@ function loop(now){
   }
 
   if (G3){
-    G3.frame({ state, over: !$('over').classList.contains('hide'), free: free(), p, pipes, coins, items: items.map(q => (q.good = PW[q.k].good, q)), parts, fx, shield, inv, t, score, shake, buns, spd: state==='play' ? spd : 2, dt: frameDt, groundY, r, R0: R0() });
+    if (!cover) G3.frame({ state, over: !$('over').classList.contains('hide'), free: free(), p, pipes, coins, items: items.map(q => (q.good = PW[q.k].good, q)), parts, fx, shield, inv, t, score, shake, buns, spd: state==='play' ? spd : 2, dt: frameDt, groundY, r, R0: R0() });
     for (const q of parts){ q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=.15*dt; q.l-=dt; } parts = parts.filter(q => q.l > 0);
     const v = $('veil').style, o = state==='dead' ? Math.min(.35, shake/30) : 0, c = fx.slow > 0 ? 'slow' : fx.pepper > 0 ? 'hot' : ''; if ($('veil').dataset.o !== o + c){ $('veil').dataset.o = o + c; $('veil').className = c; v.background = o ? `rgba(255,236,220,${o})` : ''; }
     if (shake > 0){ shake *= .88; if (shake < .5) shake = 0; }
