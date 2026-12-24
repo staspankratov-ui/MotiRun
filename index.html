@@ -14,6 +14,7 @@
 .game .ico{display:none!important}.game>div:last-child{padding:15px 17px 14px}.t{font:800 21px/1.1 Unbounded,sans-serif;letter-spacing:-.04em;text-shadow:0 2px 14px #0a0614}.d{font-size:14px;line-height:1.35;color:#e8dfee;margin-top:4px;text-shadow:0 1px 8px #0a0614}.best{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:4px 11px 4px 7px;border-radius:14px;background:rgba(255,150,60,.2);border:1px solid rgba(255,180,96,.45);font-weight:700;font-size:14px;color:#ffe0b0}
 @media (min-width:860px){.wrap{width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;gap:13px;padding-top:max(44vh,300px)}.wrap h1,.wrap .sub{grid-column:1/-1;margin-bottom:0}.game{margin:0;min-height:230px}body::before{background-position:50% 0,50% 14%}}
 .lead0{display:block;width:min(340px,100%);min-height:60px;margin:0 auto 6px;padding:0 30px 3px;background:url(g3-u-btnL.webp) 0 0/auto 100% no-repeat,url(g3-u-btnR.webp) 100% 0/auto 100% no-repeat,url(g3-u-btnM.webp) 50% 0/calc(100% - 72px) 100% no-repeat;color:#fff;text-shadow:0 1px 0 #a04400,0 2px 5px rgba(120,45,0,.75);font:700 17px Unbounded,sans-serif;letter-spacing:-.02em;transition:transform .12s}.lead0:active{transform:scale(.98)}@media (min-width:860px){.wrap .lead0{grid-column:1/-1}}
+.p2e{margin:8px auto 2px;width:min(520px,100%);padding:12px 15px;border-radius:20px;border:1px solid rgba(255,180,110,.38);background:rgba(22,12,36,.86);font-size:14px;line-height:1.4;color:#e8dfee;box-shadow:0 10px 26px rgba(0,0,0,.35)}.p2e b{color:#ffd27a}.p2e .p2t{font:800 16px/1.2 Unbounded,sans-serif;color:#fff;margin-bottom:4px}.p2e .p2s{color:#bfb3cc;font-size:13px;margin-top:4px}@media (min-width:860px){.wrap .p2e{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -22,37 +23,54 @@
   <h1>Moti <span>Game</span></h1>
   <div class="sub">Pick a game 👇 Clear levels to earn coins — rewards grow every level!</div>
   <button class="lead0" id="leadAll">🏆 Leaderboard</button>
+  <div class="p2e" id="p2e" hidden></div>
 
-  <a class="game" href="mochi-fly.html?v=212" style="--c:url(g3-a-cfly.webp);--y:30%">
+  <a class="game" href="mochi-fly.html?v=213" style="--c:url(g3-a-cfly.webp);--y:30%">
     <div class="ico" style="background:#ffe2b0">🪽</div>
     <div><div class="t">Moti Game: Fly</div><div class="d">Tap to fly between the chopsticks. Every 10 points pays a bigger coin reward.</div><div class="best">🏆 Best: <span id="b1">0</span></div></div>
   </a>
-  <a class="game" href="mochi-run.html?v=212" style="--c:url(g3-a-crun.webp);--y:34%">
+  <a class="game" href="mochi-run.html?v=213" style="--c:url(g3-a-crun.webp);--y:34%">
     <div class="ico" style="background:#c9ecff">🍄</div>
     <div><div class="t">Moti Game: Run</div><div class="d">Platformer: jump, smash blocks, grab power-ups and reach the flag. Rewards grow each level.</div><div class="best">🏆 Best: <span id="b2">0</span></div></div>
   </a>
-  <a class="game" href="mochi-mine.html?v=212" style="--c:url(g3-a-cmine.webp);--y:62%">
+  <a class="game" href="mochi-mine.html?v=213" style="--c:url(g3-a-cmine.webp);--y:62%">
     <div class="ico" style="background:#d9ccff">⛏</div>
     <div><div class="t">Moti Game: Miner</div><div class="d">Dig ore, find diamonds and watch out for traps. Deeper mines pay more.</div><div class="best">🏆 Best: <span id="b3">0</span> 💎</div></div>
   </a>
-  <a class="game" href="mochi-rpg.html?v=212" style="--c:url(g3-a-conline.webp);--y:78%">
+  <a class="game" href="mochi-rpg.html?v=213" style="--c:url(g3-a-conline.webp);--y:78%">
     <div class="ico" style="background:#c9f0b8">⚔️</div>
     <div><div class="t">Moti Game: Online</div><div class="d">RPG: 4 worlds, 10 bosses, 39 quests, arena, endless gear upgrades and 3 superpowers ⚡🌠⏳</div><div class="best">⭐ Level: <span id="b5">—</span></div></div>
   </a>
-  <a class="game" href="mochi-casino.html?v=212" style="--c:url(g3-a-ccasino.webp);--y:46%">
+  <a class="game" href="mochi-casino.html?v=213" style="--c:url(g3-a-ccasino.webp);--y:46%">
     <div class="ico" style="background:#ffd0e0">🎁</div>
     <div><div class="t">Moti Game: Bonus Casino</div><div class="d">Spend the coins you earn: win more in Slots, Plinko and the Wheel, then buy boosts for every game — shields, lives, stars, pickaxes, potions and swords.</div><div class="best">🪙 Coins: <span id="b4">1000</span></div></div>
   </a>
 </div>
 <script src="g3-emo.js?v=212"></script>
-<script src="g3-play.js?v=212"></script>
+<script src="g3-play.js?v=213"></script>
 <script src="g3-kit.js?v=212"></script>
 <script>
-if (location.hash === '#final') location.href = 'mochi-rpg.html?v=212#final';
+if (location.hash === '#final') location.href = 'mochi-rpg.html?v=213#final';
 const tg = window.Telegram && Telegram.WebApp;
 if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#0a0614'); tg.BackButton.hide(); }catch(e){} }
 try{ b1.textContent = Moti.top('fly'); b2.textContent = Moti.top('run'); b3.textContent = Moti.top('mine'); b4.textContent = localStorage.getItem('mochi_casino_bal')||1000; b5.textContent = localStorage.getItem('mochi_rpg_lvl')||'new'; }catch(e){}
 leadAll.onclick = () => Moti.open('fly', true);
+/* v213: play to earn. Все числа приходят с сервера MotiSwap; блок показывается, только когда там включено начисление. */
+Moti.earn().then(function (e) {
+  if (!e || e.status !== 200 || !e.on) return;
+  var box = document.getElementById('p2e'), n = function (v) { return Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }); };
+  var add = function (cls, parts) { var d = document.createElement('div'); if (cls) d.className = cls; parts.forEach(function (p) { if (typeof p === 'string') d.appendChild(document.createTextNode(p)); else { var b = document.createElement('b'); b.textContent = p[0]; d.appendChild(b); } }); box.appendChild(d); };
+  add('p2t', ['🪙 Play to earn MOTI']);
+  if (!e.tg) { add('', ['Open Moti Game from the MotiSwap bot in Telegram to earn MOTI points.']); }
+  else if (e.off) { add('', ['MOTI points are turned off for this player.']); }
+  else {
+    add('', ['Points today: ', [n(e.today) + ' / ' + n(e.cap)], ' · earned: ', [n(e.pending) + ' MOTI']]);
+    add('p2s', ['Play Fly, Run or Miner: about 1 point per second of play (Easy ×0.5, Hard ×2). Points turn into MOTI after midnight UTC.']);
+  }
+  var when = e.live ? 'Exchange points for MOTI in your MotiSwap account (verification required).' : 'Exchange for MOTI opens in your MotiSwap account after the MOTI launch' + (e.launchAt ? ' on ' + new Date(e.launchAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Prague' }) : '') + ' (verification required).';
+  add('p2s', [when]);
+  box.hidden = false;
+});
 </script>
 </body>
 </html>

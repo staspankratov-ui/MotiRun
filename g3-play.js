@@ -42,13 +42,24 @@ function ask(box, txt, btn, go) { box.textContent = ''; var f = el('form', 'lbNa
   ['keydown', 'keyup', 'keypress', 'pointerdown', 'touchstart'].forEach(function (e) { i.addEventListener(e, function (q) { q.stopPropagation(); }); }); b.type = 'submit';
   f.onsubmit = function (e) { e.preventDefault(); var v = i.value.trim(); if (v.length < 2) { n.textContent = ERR.name; n.classList.add('bad'); return; } b.disabled = true; i.blur(); go(v, function (m) { b.disabled = false; n.textContent = m; n.classList.add('bad'); }); }; f.append(i, b); box.append(n, f); }
 
+/* ---------- play to earn (v213) ----------
+   Очки считает сервер MotiSwap по своим часам: 1 очко — примерно 1 секунда игры (easy x0.5, hard x2), с потолком в сутки.
+   Игра только показывает, что пришло в ответе. Обмен очков на MOTI — в кабинете MotiSwap. */
+var EW = { short: 'Play a little longer to earn MOTI points', cap: 'Daily MOTI points limit reached — come back tomorrow', dev: 'MOTI points go to one Telegram account per device a day', ip: 'Too many players on this network today — no MOTI points', off: 'MOTI points are turned off for this player' };
+function earnLine(box, e) { if (!e || !e.on || e.why === 'game') return; var s = e.add > 0 ? '🪙 +' + fmt(e.add) + ' MOTI points · today ' + fmt(e.today) + ' / ' + fmt(e.cap) + (e.why === 'cap' ? ' (daily limit)' : '') : (EW[e.why] || ''); if (s) box.append(el('div', 'lbMsg' + (e.add > 0 ? ' good' : ''), s)); }
+function earn() { return again('earn', {}); }
+
 /* ---------- конец игры ---------- */
 function place(box, a, r) { box.textContent = ''; box.append(el('div', 'lbMsg good', a.me ? '🏆 You are #' + a.me.rank + ' on the ' + NAME[r.d] + ' board' + (a.me.score > r.score ? ' with your best ' + fmt(a.me.score) : '') : '🏆 Saved to the leaderboard')); }
 function off(box) { box.textContent = ''; box.append(el('div', 'lbMsg', 'The leaderboard is not available right now')); }
 function finish(g, d, score, lvl) { var box = document.querySelector('.lbRes'), r = { g: g, d: d, score: Math.floor(score), lvl: lvl }; if (!box) return; box.textContent = ''; if (!(r.score > 0)) return; last = r;
-  if (ls('mochi_name')) { if (r.score <= sent(g, d)) { post('board', { game: g, diff: d }).then(function (a) { if (a.status === 200 && a.me) place(box, a, r); }); return; } submit(r, undefined, box); }
+  if (ls('mochi_name')) { if (r.score <= sent(g, d)) {
+      /* v213: игра открыта из Telegram — результат отправляется всегда: сервер считает за него очки play to earn */
+      if (tgu().initData) send(r).then(function (a) { if (last !== r) return; if (a.status === 200) { if (a.me) place(box, a, r); earnLine(box, a.earn); } });
+      else post('board', { game: g, diff: d }).then(function (a) { if (a.status === 200 && a.me) place(box, a, r); });
+      return; } submit(r, undefined, box); }
   else (T[g + d] || Promise.resolve(null)).then(function (t) { if (last !== r) return; if (!t) return off(box); ask(box, 'Put ' + fmt(r.score) + ' on the leaderboard everyone can see:', 'Save', function (v, fail) { submit(r, v, box, fail); }); }); }
-function submit(r, name, box, fail) { return send(r, name).then(function (a) { if (last !== r && fail === undefined) return; if (a.status === 200) place(box, a, r); else if (a.status === 422 && fail) fail(ERR[a.error] || ERR.name); else if (a.status === 422) { ls('mochi_name', ''); ask(box, 'Choose a name for the leaderboard:', 'Save', function (v, f2) { submit(r, v, box, f2); }); } else if (a.status === 429 && a.error === 'many' && fail) fail(ERR.many); else off(box); return a; }); }
+function submit(r, name, box, fail) { return send(r, name).then(function (a) { if (last !== r && fail === undefined) return; if (a.status === 200) { place(box, a, r); earnLine(box, a.earn); } else if (a.status === 422 && fail) fail(ERR[a.error] || ERR.name); else if (a.status === 422) { ls('mochi_name', ''); ask(box, 'Choose a name for the leaderboard:', 'Save', function (v, f2) { submit(r, v, box, f2); }); } else if (a.status === 429 && a.error === 'many' && fail) fail(ERR.many); else off(box); return a; }); }
 /* Online и казино: результат растёт по ходу игры, отправляется сам, если имя уже выбрано */
 var busy = 0; function push(g, d, score, lvl) { score = Math.floor(score); if (!(score > 0)) return; if (score > best(g, d)) best(g, d, score); if (!ls('mochi_name') || score <= sent(g, d) || busy) return; busy = 1; var r = { g: g, d: d, score: score, lvl: lvl }; (T[g + d] ? Promise.resolve() : ticket(g, d)).then(function () { return send(r); }).then(function (a) { if (a.status === 409) T[g + d] = null; setTimeout(function () { busy = 0; }, 20000); }); }
 function ticket(g, d) { T[g + d] = again('start', { game: g, diff: d }).then(function (r) { return r.t || null; }); return T[g + d]; }
@@ -103,5 +114,5 @@ function box(g, fn) { var L = [].slice.call(document.querySelectorAll('.diffBox'
   fn(diff(g)); draw(); document.querySelectorAll('.leadBtn').forEach(function (b) { b.onclick = function () { open(g); }; }); }
 /* лучшее по всем сложностям: для меню */
 function top(g) { var m = 0, w = 'normal'; D.forEach(function (d) { var v = best(g, d); if (v > m) { m = v; w = d; } }); return m ? fmt(m) + (w === 'normal' ? '' : ' · ' + NAME[w]) : '0'; }
-return { diff: diff, best: best, begin: begin, finish: finish, push: push, box: box, open: open, close: close, top: top, k: function (d) { return K[d]; }, coins: function (n, d) { return Math.round(n * K[d]); }, isOpen: function () { return !!W && !W.classList.contains('hide'); } };
+return { diff: diff, best: best, begin: begin, finish: finish, push: push, box: box, open: open, close: close, top: top, earn: earn, k: function (d) { return K[d]; }, coins: function (n, d) { return Math.round(n * K[d]); }, isOpen: function () { return !!W && !W.classList.contains('hide'); } };
 })();
